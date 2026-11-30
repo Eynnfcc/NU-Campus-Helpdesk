@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="api-base" content="http://127.0.0.1:8000">
+    <title>NU Campus Helpdesk - Admin</title>
+    <link rel="stylesheet" href="admin.css">
+    <script src="admin.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="logo">NU</span>
+            <div>
+                <strong>Campus Helpdesk</strong>
+                <small>Nile University</small>
+            </div>
+        </div>
+        <span class="admin-label">Administrator</span>
+    </header>
+
+    <main>
+        <div class="heading">
+            <div>
+                <h1>Administrator Dashboard</h1>
+                <p>View and manage student support requests.</p>
+            </div>
+            <button id="refresh">Refresh Tickets</button>
+        </div>
+
+        <section class="stats">
+            <article>
+                <span>Total Tickets</span>
+                <strong id="total">0</strong>
+            </article>
+            <article>
+                <span>Open</span>
+                <strong id="open">0</strong>
+            </article>
+            <article>
+                <span>In Progress</span>
+                <strong id="progress">0</strong>
+            </article>
+            <article>
+                <span>Resolved</span>
+                <strong id="resolved">0</strong>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>All Support Tickets</h2>
+                <span id="count"></span>
+            </div>
+            <p id="message" role="status">Loading tickets...</p>
+
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Student Name</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tickets"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -59,3 +59,12 @@ def create_ticket(ticket: TicketCreate):
 @app.get("/tickets", response_model=list[Ticket])
 def list_tickets():
     return storage.load_tickets()
+    
+try:
+    from backend.status_routes import router
+except ImportError:
+    from status_routes import router
+
+app.include_router(router)
+
+    
