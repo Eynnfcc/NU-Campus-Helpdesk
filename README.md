@@ -53,8 +53,8 @@ endpoint.
 
 | Page | File | Who uses it |
 |------|------|-------------|
-| Student page | [`frontend/index.html`](frontend/index.html) | Students submit a ticket |
-| Admin dashboard | [`frontend/admin.html`](frontend/admin.html) | Admins view tickets and change their status |
+| Student page | [`frontend/index.html`](file:///C:/Users/lenovo/Downloads/csci313project/frontend/index.html) | Students submit a ticket |
+| Admin dashboard | [`frontend/admin.html`](file:///C:/Users/lenovo/Downloads/csci313project/frontend/admin.html) | Admins view tickets and change their status |
 
 **3. Try the full flow:** submit a ticket on the student page → it appears on
 the admin dashboard → change its status (Open → In Progress → Resolved) →
