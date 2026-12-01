@@ -1,3 +1,6 @@
+const IS_LOCAL = ["", "localhost", "127.0.0.1"].includes(location.hostname);
+const API = IS_LOCAL ? "http://127.0.0.1:8000" : "";
+
 const form = document.getElementById("ticket-form");
 const message = document.getElementById("message");
 
@@ -23,7 +26,7 @@ form.addEventListener("submit", async function (event) {
   };
 
   try {
-    const response = await fetch("http://127.0.0.1:8000/tickets", {
+    const response = await fetch(API + "/tickets", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(ticket)
