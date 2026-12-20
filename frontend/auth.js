@@ -2,9 +2,10 @@
 // The token from POST /auth/login is kept in localStorage and sent
 // with every request in the "Authorization: Bearer <token>" header.
 
-const API_BASE =
-  (document.querySelector('meta[name="api-base"]') || {}).content ||
-  "http://127.0.0.1:8000";
+// The API serves these pages, so normally requests go to the same server ("").
+// Only when a page is opened as a file (double-clicked) do we need the
+// full address of the API running on this computer.
+const API_BASE = location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
 
 function saveSession(token, user) {
   localStorage.setItem("token", token);
