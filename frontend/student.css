@@ -61,3 +61,40 @@ button {
     margin: 15px;
   }
 }
+
+/* ---------- Login / sign up / user bar ---------- */
+
+.user-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 15px;
+  padding: 10px 25px;
+  background: #172f70;
+  color: white;
+  font-size: 14px;
+}
+
+.link-button {
+  width: auto;
+  margin: 0;
+  padding: 6px 14px;
+  background: transparent;
+  border: 1px solid #93a8e0;
+  font-size: 14px;
+}
+
+.hint {
+  display: block;
+  color: #666;
+  margin-top: 4px;
+}
+
+.form-footer {
+  text-align: center;
+  font-size: 14px;
+}
+
+.form-footer a {
+  color: #1e3a8a;
+}

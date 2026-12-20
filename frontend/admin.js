@@ -1,9 +1,14 @@
 
-const API = "http://127.0.0.1:8000";
+// Only logged-in admins can use this page.
+const currentUser = requireRole("admin");
+if (currentUser) {
+    document.getElementById("admin-name").textContent = currentUser.full_name;
+}
+document.getElementById("logout").onclick = logout;
 
 async function loadTickets() {
     try {
-        const response = await fetch(API + "/tickets");
+        const response = await authFetch("/tickets");
 
         if (!response.ok) {
             throw new Error("Could not load tickets");
@@ -59,7 +64,7 @@ async function loadTickets() {
 
 async function updateStatus(id, status) {
     try {
-        const response = await fetch(API + "/tickets/" + id + "/status", {
+        const response = await authFetch("/tickets/" + id + "/status", {
             method: "PATCH",
             headers: {
                 "Content-Type": "application/json"
@@ -80,4 +85,6 @@ async function updateStatus(id, status) {
 
 document.getElementById("refresh").onclick = loadTickets;
 
-loadTickets();
+if (currentUser) {
+    loadTickets();
+}

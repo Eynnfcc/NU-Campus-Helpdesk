@@ -1,11 +1,13 @@
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 try:
     from backend import storage
+    from backend.auth import require_admin
 except ImportError:
     import storage
+    from auth import require_admin
 
 router = APIRouter()
 
@@ -15,7 +17,7 @@ class StatusUpdate(BaseModel):
 
 
 @router.patch("/tickets/{id}/status")
-def update_status(id: int, update: StatusUpdate):
+def update_status(id: int, update: StatusUpdate, admin: dict = Depends(require_admin)):
 
     if update.status not in ["Open", "In Progress", "Resolved"]:
         raise HTTPException(status_code=400, detail="Invalid status")

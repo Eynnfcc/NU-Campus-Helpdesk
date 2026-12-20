@@ -198,3 +198,15 @@ button:disabled, select:disabled {
         align-items: flex-start;
     }
 }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logout {
+    background: transparent;
+    border: 1px solid #7391ac;
+    padding: 8px 14px;
+}

@@ -17,12 +17,18 @@ Student page (index.html) ──POST /tickets──►            ◄──GET /
 ```
 backend/
   main.py            # FastAPI app: POST /tickets, GET /tickets, CORS
+  auth.py            # accounts and login: /auth/register, /auth/login, /auth/me
+  create_admin.py    # script that creates an admin account
   status_routes.py   # router: PATCH /tickets/{id}/status
-  storage.py         # reads/writes data/tickets.json (safe atomic write)
+  storage.py         # reads/writes data/tickets.json and data/users.json
   requirements.txt   # Python dependencies
 data/
   tickets.json       # the "database" (starts as [])
+  users.json         # user accounts (created automatically, not in git)
 frontend/
+  login.html         # log in (students and admins)
+  register.html      # student sign up
+  auth.js            # shared login helpers (token, logout, authFetch)
   index.html         # student page: submit a support ticket
   student.css
   student.js
@@ -30,6 +36,7 @@ frontend/
   admin.css
   admin.js
 tests/
+  test_auth.py       # tests for sign up, login, tokens and permissions
   test_tickets.py    # tests for POST/GET /tickets and storage
   test_status.py     # tests for PATCH /tickets/{id}/status
 .github/workflows/
@@ -45,7 +52,13 @@ pip install -r backend/requirements.txt
 uvicorn backend.main:app --reload
 ```
 
-Keep this terminal running. The API is at http://127.0.0.1:8000, and
+**Create an admin account** (once, in another terminal; it asks for a password):
+
+```bash
+python -m backend.create_admin --name "Helpdesk Admin" --email admin@nu.edu.eg
+```
+
+Keep the API terminal running. The API is at http://127.0.0.1:8000, and
 http://127.0.0.1:8000/docs is an interactive page where you can try every
 endpoint.
 
@@ -53,36 +66,54 @@ endpoint.
 
 | Page | File | Who uses it |
 |------|------|-------------|
-| Student page | [`frontend/index.html`](file:///C:/Users/lenovo/Downloads/csci313project/frontend/index.html) | Students submit a ticket |
-| Admin dashboard | [`frontend/admin.html`](file:///C:/Users/lenovo/Downloads/csci313project/frontend/admin.html) | Admins view tickets and change their status |
+| Log in | [`frontend/login.html`](frontend/login.html) | Students and admins log in |
+| Sign up | [`frontend/register.html`](frontend/register.html) | New students create an account |
+| Student page | [`frontend/index.html`](frontend/index.html) | Logged-in students submit a ticket |
+| Admin dashboard | [`frontend/admin.html`](frontend/admin.html) | Logged-in admins view tickets and change their status |
 
-**3. Try the full flow:** submit a ticket on the student page → it appears on
+**3. Try the full flow:** sign up as a student → log in → submit a ticket →
+log out and log in as the admin → the ticket appears on
 the admin dashboard → change its status (Open → In Progress → Resolved) →
 the change is saved in `data/tickets.json`.
 
 ## Endpoints
 
-| Method | Path | What it does | Responses |
-|--------|------|--------------|-----------|
-| GET | `/` | Health check | 200 |
-| POST | `/tickets` | Create a ticket | 201 created, 422 invalid input |
-| GET | `/tickets` | List all tickets | 200 |
-| PATCH | `/tickets/{id}/status` | Change a ticket's status | 200, 400 invalid status, 404 not found |
+| Method | Path | Who | What it does | Responses |
+|--------|------|-----|--------------|-----------|
+| GET | `/` | Anyone | Health check | 200 |
+| POST | `/auth/register` | Anyone | Create a student account | 201, 409 email or student ID taken, 422 invalid input |
+| POST | `/auth/login` | Anyone | Log in, returns a token | 200, 401 wrong email or password |
+| GET | `/auth/me` | Logged in | The logged-in user's details | 200, 401 |
+| POST | `/tickets` | Student | Create a ticket | 201 created, 401, 403, 422 invalid input |
+| GET | `/tickets` | Admin | List all tickets | 200, 401, 403 |
+| PATCH | `/tickets/{id}/status` | Admin | Change a ticket's status | 200, 400 invalid status, 401, 403, 404 not found |
+
+### Accounts and login
+
+- Students sign up with full name, university email (`@nu.edu.eg`), student
+  ID (digits) and a password (at least 8 characters, letters and numbers).
+- Admins can't sign up; they are created with `backend/create_admin.py`.
+- Passwords are stored hashed (PBKDF2-SHA256 with a random salt), never as
+  plain text.
+- `POST /auth/login` returns a JWT token (valid 24 hours) holding the user's
+  id and role. Protected endpoints need the header
+  `Authorization: Bearer <token>`: no or bad token → 401, wrong role → 403.
+- On the deployed server, set the `SECRET_KEY` environment variable to a long
+  random value; it is used to sign the tokens.
 
 ### Create a ticket – request body
 
 ```json
 {
-  "student_name": "Ahmed",
   "title": "WiFi not working",
   "category": "IT",
   "description": "No WiFi in Building B since morning"
 }
 ```
 
-`category` is optional (default `"General"`). `student_name` and `title` are
-limited to 100 characters, `description` to 1000. The server adds `id`,
-`status` (`"Open"`), and `created_at`.
+`category` is optional (default `"General"`). `title` is limited to 100
+characters, `description` to 1000. The server adds `id`, `status` (`"Open"`),
+`created_at`, and the logged-in student's `student_id` and `student_name`.
 
 ### Change a ticket's status – request body
 
@@ -98,8 +129,8 @@ Allowed values: `Open`, `In Progress`, `Resolved`.
 pytest -v
 ```
 
-Each test uses its own temporary `tickets.json`, so the real data is never
-touched. GitHub Actions runs the same tests automatically on every push and
+Each test uses its own temporary `tickets.json` and `users.json`, so the real
+data is never touched. GitHub Actions runs the same tests automatically on every push and
 pull request ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ## Team

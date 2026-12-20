@@ -6,14 +6,18 @@ Then open http://127.0.0.1:8000/docs
 """
 from datetime import datetime, timezone
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 try:  # works with `uvicorn backend.main:app`
     from backend import storage
+    from backend.auth import require_admin, require_student
+    from backend.auth import router as auth_router
 except ImportError:  # works with `cd backend && uvicorn main:app`
     import storage
+    from auth import require_admin, require_student
+    from auth import router as auth_router
 
 app = FastAPI(title="NU Campus Helpdesk API", version="1.0.0")
 
@@ -27,11 +31,13 @@ app.add_middleware(
 
 
 class TicketCreate(BaseModel):
-    """What the client sends to create a ticket."""
+    """What the student sends to create a ticket.
+
+    The student's name and id are NOT sent: they come from the login token.
+    """
     title: str = Field(..., min_length=1, max_length=100)
     description: str = Field(..., min_length=1, max_length=1000)
     category: str = Field("General", max_length=50)
-    student_name: str = Field(..., min_length=1, max_length=100)
 
 
 class Ticket(TicketCreate):
@@ -39,6 +45,8 @@ class Ticket(TicketCreate):
     id: int
     status: str
     created_at: str
+    student_name: str
+    student_id: int | None = None  # None for tickets created before accounts existed
 
 
 @app.get("/")
@@ -47,9 +55,11 @@ def root():
 
 
 @app.post("/tickets", response_model=Ticket, status_code=201)
-def create_ticket(ticket: TicketCreate):
+def create_ticket(ticket: TicketCreate, student: dict = Depends(require_student)):
     new_ticket = {
         **ticket.model_dump(),
+        "student_id": student["id"],
+        "student_name": student["full_name"],
         "status": "Open",
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
@@ -57,14 +67,14 @@ def create_ticket(ticket: TicketCreate):
 
 
 @app.get("/tickets", response_model=list[Ticket])
-def list_tickets():
+def list_tickets(admin: dict = Depends(require_admin)):
     return storage.load_tickets()
-    
+
+
 try:
     from backend.status_routes import router
 except ImportError:
     from status_routes import router
 
 app.include_router(router)
-
-    
+app.include_router(auth_router)
