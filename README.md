@@ -62,7 +62,9 @@ Keep the API terminal running. The API is at http://127.0.0.1:8000, and
 http://127.0.0.1:8000/docs is an interactive page where you can try every
 endpoint.
 
-**2. Open the pages** (double-click them, or open them in a browser):
+**2. Open the website** at http://127.0.0.1:8000/ — the API also serves the
+pages, so the whole site runs from one address (you can also double-click the
+files in `frontend/`):
 
 | Page | File | Who uses it |
 |------|------|-------------|
@@ -80,7 +82,7 @@ the change is saved in `data/tickets.json`.
 
 | Method | Path | Who | What it does | Responses |
 |--------|------|-----|--------------|-----------|
-| GET | `/` | Anyone | Health check | 200 |
+| GET | `/health` | Anyone | Health check | 200 |
 | POST | `/auth/register` | Anyone | Create a student account | 201, 409 email or student ID taken, 422 invalid input |
 | POST | `/auth/login` | Anyone | Log in, returns a token | 200, 401 wrong email or password |
 | GET | `/auth/me` | Logged in | The logged-in user's details | 200, 401 |
@@ -122,6 +124,23 @@ characters, `description` to 1000. The server adds `id`, `status` (`"Open"`),
 ```
 
 Allowed values: `Open`, `In Progress`, `Resolved`.
+
+## Deployment
+
+Live site: http://38.242.151.173:8095/ (admin dashboard: `/admin.html`).
+
+The server runs this repository with uvicorn, which serves both the API and
+the pages. To update it after a merge into `main`, on the server:
+
+```bash
+cd <project folder>
+git pull origin main
+pip install -r backend/requirements.txt
+# restart uvicorn (port 8095)
+```
+
+The server needs a `SECRET_KEY` environment variable (a long random value)
+and at least one admin account (`python -m backend.create_admin ...`).
 
 ## Tests
 
