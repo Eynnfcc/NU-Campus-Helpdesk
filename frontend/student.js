@@ -1,29 +1,35 @@
+// Only logged-in students can use this page.
+const currentUser = requireRole("student");
+if (currentUser) {
+  document.getElementById("user-name").textContent = currentUser.full_name;
+}
+document.getElementById("logout").onclick = logout;
+
 const form = document.getElementById("ticket-form");
 const message = document.getElementById("message");
 
 form.addEventListener("submit", async function (event) {
   event.preventDefault();
 
-  const name = document.getElementById("student_name").value.trim();
   const title = document.getElementById("title").value.trim();
   const category = document.getElementById("category").value;
   const description = document.getElementById("description").value.trim();
 
-  if (name === "" || title === "" || description === "") {
+  if (title === "" || description === "") {
     message.textContent = "Please fill in all the required fields.";
     message.className = "error";
     return;
   }
 
+  // The student's name comes from their account, not from the form.
   const ticket = {
-    student_name: name,
     title: title,
     category: category,
     description: description
   };
 
   try {
-    const response = await fetch("http://127.0.0.1:8000/tickets", {
+    const response = await authFetch("/tickets", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(ticket)

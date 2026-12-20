@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in - NU Campus Helpdesk</title>
+  <link rel="stylesheet" href="student.css">
+</head>
+<body>
+  <header>
+    <h1>NU Campus Helpdesk</h1>
+    <p>Log in to report a problem and follow your tickets.</p>
+  </header>
+
+  <form id="login-form" novalidate>
+    <h2>Log in</h2>
+
+    <label for="email">University email</label>
+    <input type="email" id="email" placeholder="name@nu.edu.eg" autocomplete="username">
+
+    <label for="password">Password</label>
+    <input type="password" id="password" autocomplete="current-password">
+
+    <button type="submit">Log in</button>
+
+    <p id="message"></p>
+    <p class="form-footer">New student? <a href="register.html">Create an account</a></p>
+  </form>
+
+  <script src="auth.js"></script>
+  <script>
+    const user = getUser();
+    if (getToken() && user) {
+      window.location.href = user.role === "admin" ? "admin.html" : "index.html";
+    }
+
+    const message = document.getElementById("message");
+    if (new URLSearchParams(window.location.search).get("registered")) {
+      message.textContent = "Account created. You can log in now.";
+      message.className = "success";
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (email === "" || password === "") {
+        message.textContent = "Enter your email and password.";
+        message.className = "error";
+        return;
+      }
+
+      try {
+        const response = await fetch(API_BASE + "/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, password: password })
+        });
+
+        if (!response.ok) {
+          message.textContent = await errorMessage(response);
+          message.className = "error";
+          return;
+        }
+
+        const data = await response.json();
+        saveSession(data.token, data.user);
+        window.location.href = data.user.role === "admin" ? "admin.html" : "index.html";
+      } catch (error) {
+        message.textContent = "Can't reach the server. Make sure it is running.";
+        message.className = "error";
+      }
+    });
+  </script>
+</body>
+</html>

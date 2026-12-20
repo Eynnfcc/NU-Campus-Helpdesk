@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up - NU Campus Helpdesk</title>
+  <link rel="stylesheet" href="student.css">
+</head>
+<body>
+  <header>
+    <h1>NU Campus Helpdesk</h1>
+    <p>Create your student account.</p>
+  </header>
+
+  <form id="register-form" novalidate>
+    <h2>Sign up</h2>
+
+    <label for="full_name">Full name *</label>
+    <input type="text" id="full_name" maxlength="100" autocomplete="name">
+
+    <label for="email">University email *</label>
+    <input type="email" id="email" maxlength="100" placeholder="name@nu.edu.eg" autocomplete="email">
+
+    <label for="student_id">Student ID *</label>
+    <input type="text" id="student_id" maxlength="20" inputmode="numeric">
+
+    <label for="password">Password *</label>
+    <input type="password" id="password" maxlength="100" autocomplete="new-password">
+    <small class="hint">At least 8 characters, with letters and numbers.</small>
+
+    <label for="confirm">Confirm password *</label>
+    <input type="password" id="confirm" maxlength="100" autocomplete="new-password">
+
+    <button type="submit">Create account</button>
+
+    <p id="message"></p>
+    <p class="form-footer">Already have an account? <a href="login.html">Log in</a></p>
+  </form>
+
+  <script src="auth.js"></script>
+  <script>
+    const message = document.getElementById("message");
+
+    function showError(text) {
+      message.textContent = text;
+      message.className = "error";
+    }
+
+    document.getElementById("register-form").addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const account = {
+        full_name: document.getElementById("full_name").value.trim(),
+        email: document.getElementById("email").value.trim().toLowerCase(),
+        student_id: document.getElementById("student_id").value.trim(),
+        password: document.getElementById("password").value
+      };
+      const confirm = document.getElementById("confirm").value;
+
+      // Same rules as the server, checked here first for quick feedback.
+      if (!account.full_name || !account.email || !account.student_id || !account.password) {
+        return showError("Please fill in all the required fields.");
+      }
+      if (!account.email.endsWith("@nu.edu.eg")) {
+        return showError("Use your university email (@nu.edu.eg).");
+      }
+      if (!/^\d+$/.test(account.student_id)) {
+        return showError("Student ID must contain digits only.");
+      }
+      if (account.password.length < 8 || !/[A-Za-z]/.test(account.password) || !/\d/.test(account.password)) {
+        return showError("Password must be at least 8 characters, with letters and numbers.");
+      }
+      if (account.password !== confirm) {
+        return showError("Passwords do not match.");
+      }
+
+      try {
+        const response = await fetch(API_BASE + "/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(account)
+        });
+
+        if (!response.ok) {
+          return showError(await errorMessage(response));
+        }
+        window.location.href = "login.html?registered=1";
+      } catch (error) {
+        showError("Can't reach the server. Make sure it is running.");
+      }
+    });
+  </script>
+</body>
+</html>

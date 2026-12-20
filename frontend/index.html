@@ -7,6 +7,11 @@
   <link rel="stylesheet" href="student.css">
 </head>
 <body>
+  <nav class="user-bar">
+    <span>Hello, <strong id="user-name"></strong></span>
+    <button type="button" id="logout" class="link-button">Log out</button>
+  </nav>
+
   <header>
     <h1>NU Campus Helpdesk</h1>
     <p>Have a problem on campus? Tell us about it.</p>
@@ -14,9 +19,6 @@
 
   <form id="ticket-form" novalidate>
     <h2>Report a problem</h2>
-
-    <label for="student_name">Your name *</label>
-    <input type="text" id="student_name" maxlength="100">
 
     <label for="title">Problem title *</label>
     <input type="text" id="title" maxlength="100">
@@ -38,6 +40,7 @@
     <p id="message"></p>
   </form>
 
+  <script src="auth.js"></script>
   <script src="student.js"></script>
 </body>
 </html>
