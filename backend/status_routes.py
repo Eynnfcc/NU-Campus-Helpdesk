@@ -1,4 +1,5 @@
 
+from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -28,6 +29,11 @@ def update_status(id: int, update: StatusUpdate, admin: dict = Depends(require_a
     for ticket in tickets:
         if ticket["id"] == id:
             ticket["status"] = update.status
+            if update.status == "Resolved":
+                now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                ticket["resolved_at"] = ticket.get("resolved_at") or now
+            else:
+                ticket["resolved_at"] = None
             storage.save_tickets(tickets)
             return ticket
 
