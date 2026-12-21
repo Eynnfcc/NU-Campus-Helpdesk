@@ -32,6 +32,8 @@ frontend/
   index.html         # student page: submit a support ticket
   student.css
   student.js
+  my-tickets.html    # student's own tickets and their status
+  my-tickets.js
   admin.html         # administrator dashboard: view tickets, change status
   admin.css
   admin.js
@@ -39,6 +41,7 @@ tests/
   test_auth.py       # tests for sign up, login, tokens and permissions
   test_tickets.py    # tests for POST/GET /tickets and storage
   test_status.py     # tests for PATCH /tickets/{id}/status
+  test_my_tickets.py # tests for GET /tickets/mine
 .github/workflows/
   tests.yml          # GitHub Actions: runs the tests on every push and PR
 ```
@@ -71,6 +74,7 @@ files in `frontend/`):
 | Log in | [`frontend/login.html`](frontend/login.html) | Students and admins log in |
 | Sign up | [`frontend/register.html`](frontend/register.html) | New students create an account |
 | Student page | [`frontend/index.html`](frontend/index.html) | Logged-in students submit a ticket |
+| My Tickets | [`frontend/my-tickets.html`](frontend/my-tickets.html) | Logged-in students follow their own tickets and status |
 | Admin dashboard | [`frontend/admin.html`](frontend/admin.html) | Logged-in admins view tickets and change their status |
 
 **3. Try the full flow:** sign up as a student → log in → submit a ticket →
@@ -88,13 +92,16 @@ the change is saved in `data/tickets.json`.
 | GET | `/auth/me` | Logged in | The logged-in user's details | 200, 401 |
 | POST | `/tickets` | Student | Create a ticket | 201 created, 401, 403, 422 invalid input |
 | GET | `/tickets` | Admin | List all tickets | 200, 401, 403 |
+| GET | `/tickets/mine` | Student | List the logged-in student's own tickets, newest first | 200, 401, 403 |
 | PATCH | `/tickets/{id}/status` | Admin | Change a ticket's status | 200, 400 invalid status, 401, 403, 404 not found |
 
 ### Accounts and login
 
 - Students sign up with full name, university email (`@nu.edu.eg`), student
   ID (digits) and a password (at least 8 characters, letters and numbers).
-- Admins can't sign up; they are created with `backend/create_admin.py`.
+- Admins can't sign up. Locally they are created with `backend/create_admin.py`;
+  on the live site the deploy creates the admin from the `ADMIN_EMAIL` and
+  `ADMIN_PASSWORD` GitHub secrets.
 - Passwords are stored hashed (PBKDF2-SHA256 with a random salt), never as
   plain text.
 - `POST /auth/login` returns a JWT token (valid 24 hours) holding the user's
@@ -129,18 +136,11 @@ Allowed values: `Open`, `In Progress`, `Resolved`.
 
 Live site: http://38.242.151.173:8095/ (admin dashboard: `/admin.html`).
 
-The server runs this repository with uvicorn, which serves both the API and
-the pages. To update it after a merge into `main`, on the server:
-
-```bash
-cd <project folder>
-git pull origin main
-pip install -r backend/requirements.txt
-# restart uvicorn (port 8095)
-```
-
-The server needs a `SECRET_KEY` environment variable (a long random value)
-and at least one admin account (`python -m backend.create_admin ...`).
+Every merge into `main` deploys automatically: GitHub Actions runs the tests,
+and if they pass it logs into the server over SSH and runs
+[`scripts/deploy.sh`](scripts/deploy.sh) (backs up the data, gets the latest
+code, installs the requirements, sets up the admin account and restarts the
+site). Setup and secrets are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Tests
 

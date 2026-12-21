@@ -9,7 +9,8 @@
 #   1. back up the live data (tickets and accounts)
 #   2. replace the code with the latest main (local edits on the server are dropped)
 #   3. put the live data back
-#   4. install the Python requirements
+#   4. install the Python requirements, and set up the admin account
+#      from the ADMIN_EMAIL / ADMIN_PASSWORD secrets (if they are set)
 #   5. restart the site on port 8095 and check that it answers
 
 set -euo pipefail
@@ -55,6 +56,14 @@ else
 fi
 "$PY" -m pip install --quiet --upgrade pip
 "$PY" -m pip install --quiet -r backend/requirements.txt
+
+# ---------- Admin account ----------
+# If the GitHub secrets ADMIN_EMAIL and ADMIN_PASSWORD are set, make sure
+# that admin exists with that password (created, or password updated).
+if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
+  ADMIN_EMAIL="$ADMIN_EMAIL" ADMIN_PASSWORD="$ADMIN_PASSWORD" "$PY" -m backend.create_admin --from-env
+fi
+unset ADMIN_PASSWORD
 
 # ---------- 5. Restart the site ----------
 # The secret that signs login tokens. It is created once and kept on the

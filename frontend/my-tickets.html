@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Tickets - NU Campus Helpdesk</title>
+  <link rel="stylesheet" href="student.css">
+</head>
+<body>
+  <nav class="user-bar">
+    <a href="index.html" class="nav-link">Report a problem</a>
+    <a href="my-tickets.html" class="nav-link active">My tickets</a>
+    <span class="spacer"></span>
+    <span>Hello, <strong id="user-name"></strong></span>
+    <button type="button" id="logout" class="link-button">Log out</button>
+  </nav>
+
+  <header>
+    <h1>My Tickets</h1>
+    <p>Follow the problems you reported and their status.</p>
+  </header>
+
+  <main class="tickets">
+    <p id="message"></p>
+    <div id="ticket-list"></div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="my-tickets.js"></script>
+</body>
+</html>

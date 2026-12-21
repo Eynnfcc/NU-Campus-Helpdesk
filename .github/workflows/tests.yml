@@ -41,6 +41,8 @@ jobs:
       SERVER_USER: ${{ secrets.SERVER_USER }}
       SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
       SERVER_APP_DIR: ${{ secrets.SERVER_APP_DIR }}
+      ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
@@ -61,5 +63,11 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new \
-            "$SERVER_USER@$SERVER_HOST" "bash -s -- '$SERVER_APP_DIR'" < scripts/deploy.sh
+          # The admin email and password are sent inside the script's input,
+          # not on the command line, so they never show up in a process list.
+          {
+            printf 'ADMIN_EMAIL=%q\n' "$ADMIN_EMAIL"
+            printf 'ADMIN_PASSWORD=%q\n' "$ADMIN_PASSWORD"
+            cat scripts/deploy.sh
+          } | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new \
+            "$SERVER_USER@$SERVER_HOST" "bash -s -- '$SERVER_APP_DIR'"

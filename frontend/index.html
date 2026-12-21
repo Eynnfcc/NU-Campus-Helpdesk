@@ -8,6 +8,9 @@
 </head>
 <body>
   <nav class="user-bar">
+    <a href="index.html" class="nav-link active">Report a problem</a>
+    <a href="my-tickets.html" class="nav-link">My tickets</a>
+    <span class="spacer"></span>
     <span>Hello, <strong id="user-name"></strong></span>
     <button type="button" id="logout" class="link-button">Log out</button>
   </nav>
@@ -32,6 +35,13 @@
       <option>Finance</option>
     </select>
 
+        <label for="priority">Priority</label>
+    <select id="priority">
+      <option>Low</option>
+      <option selected>Medium</option>
+      <option>High</option>
+    </select>
+    
     <label for="description">Description *</label>
     <textarea id="description" rows="5" maxlength="1000"></textarea>
 

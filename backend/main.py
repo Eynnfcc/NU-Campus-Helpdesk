@@ -6,7 +6,7 @@ Then open http://127.0.0.1:8000/docs
 """
 from datetime import datetime, timezone
 from pathlib import Path
-
+from typing import Literal
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -22,6 +22,10 @@ except ImportError:  # works with `cd backend && uvicorn main:app`
     from auth import router as auth_router
 
 app = FastAPI(title="NU Campus Helpdesk API", version="1.0.0")
+
+
+Priority = Literal["Low", "Medium", "High"]
+PRIORITY_ORDER = {"High": 0, "Medium": 1, "Low": 2}
 
 # Allow the frontend (opened from any local origin) to call the API.
 app.add_middleware(
@@ -40,6 +44,8 @@ class TicketCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=100)
     description: str = Field(..., min_length=1, max_length=1000)
     category: str = Field("General", max_length=50)
+
+    priority: Priority = "Medium"  # old tickets have none, so they count as Medium
 
 
 class Ticket(TicketCreate):
@@ -70,7 +76,15 @@ def create_ticket(ticket: TicketCreate, student: dict = Depends(require_student)
 
 @app.get("/tickets", response_model=list[Ticket])
 def list_tickets(admin: dict = Depends(require_admin)):
-    return storage.load_tickets()
+        # High first, then Medium, then Low (same priority keeps the saved order).
+    return sorted(storage.load_tickets(), key=lambda t: PRIORITY_ORDER[t.get("priority", "Medium")])
+
+
+@app.get("/tickets/mine", response_model=list[Ticket])
+def my_tickets(student: dict = Depends(require_student)):
+    """The logged-in student's own tickets, newest first."""
+    mine = [t for t in storage.load_tickets() if t.get("student_id") == student["id"]]
+    return sorted(mine, key=lambda t: t["id"], reverse=True)
 
 
 try:
