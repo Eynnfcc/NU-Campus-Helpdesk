@@ -81,6 +81,10 @@ except ImportError:
 app.include_router(router)
 app.include_router(auth_router)
 
+from backend.search_routes import router as search_router
+
+app.include_router(search_router)
+
 # Serve the website (frontend/) from the same server, so the live site is
 # one address: / is the student page, /admin.html the admin dashboard.
 # Mounted last, so the API routes above take priority.
