@@ -80,6 +80,13 @@ def list_tickets(admin: dict = Depends(require_admin)):
     return sorted(storage.load_tickets(), key=lambda t: PRIORITY_ORDER[t.get("priority", "Medium")])
 
 
+@app.get("/tickets/mine", response_model=list[Ticket])
+def my_tickets(student: dict = Depends(require_student)):
+    """The logged-in student's own tickets, newest first."""
+    mine = [t for t in storage.load_tickets() if t.get("student_id") == student["id"]]
+    return sorted(mine, key=lambda t: t["id"], reverse=True)
+
+
 try:
     from backend.status_routes import router
 except ImportError:
