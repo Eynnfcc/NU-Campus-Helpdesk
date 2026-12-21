@@ -5,3 +5,5 @@ venv/
 data/*.tmp
 .pytest_cache/
 data/users.json
+.secret_key
+logs/
