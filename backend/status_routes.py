@@ -28,6 +28,8 @@ def update_status(id: int, update: StatusUpdate, admin: dict = Depends(require_a
 
     for ticket in tickets:
         if ticket["id"] == id:
+            if ticket["status"] != update.status:
+                ticket["unread"] = ticket.get("unread", 0) + 1
             ticket["status"] = update.status
             if update.status == "Resolved":
                 now = datetime.now(timezone.utc).isoformat(timespec="seconds")

@@ -50,5 +50,7 @@ def add_reply(id: int, data: ReplyCreate, user: dict = Depends(get_current_user)
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     replies.append(reply)
+    if user["role"] == "admin":
+        ticket["unread"] = ticket.get("unread", 0) + 1
     storage.save_tickets(tickets)
     return reply

@@ -51,7 +51,27 @@ function ticketCard(ticket) {
   const description = document.createElement("p");
   description.textContent = ticket.description;
 
-  card.append(top, details, description, replyThread(ticket.id));
+  const open = document.createElement("button");
+  open.type = "button";
+  open.className = "open-ticket";
+  open.textContent = ticket.unread ? "Open ticket 🔔 " + ticket.unread : "Open ticket";
+
+  let thread = null;
+  open.onclick = async function () {
+    if (thread) {
+      thread.remove();
+      thread = null;
+      open.textContent = "Open ticket";
+      return;
+    }
+    thread = replyThread(ticket.id);
+    card.append(thread);
+    open.textContent = "Close ticket";
+    const response = await authFetch("/tickets/" + ticket.id + "/read", { method: "POST" });
+    if (response.ok) refreshBadge();
+  };
+
+  card.append(top, details, description, open);
   return card;
 }
 
