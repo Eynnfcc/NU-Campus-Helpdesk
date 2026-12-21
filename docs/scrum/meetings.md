@@ -67,6 +67,46 @@ The sprints and backlog items are in [milestones.md](milestones.md).
 
 ---
 
+## Sprint 3 Review: Dec 22, 2026
+
+- **Where:** team group chat and pull request reviews on GitHub
+- **Members:** Eyad, Aya, Yassin, Mohamed
+
+**Done: all 8 Phase 2 features merged and live**
+
+| Member | Features | PRs |
+|---|---|---|
+| Eyad | Accounts and login, "My Tickets" page | #19, #25 |
+| Aya | Ticket priority, analytics dashboard | #24, #37, #28 |
+| Yassin | Search, filter and sort with pagination, ticket assignment | #29, #35 |
+| Mohamed | Reply thread, notifications badge | #30, #34 |
+
+Also done: automatic deploy after every merge (#22), SRS (#33, #38),
+test plan (#36), Use Case / Class / Sequence diagrams (`docs/diagrams/`),
+the backlog board, and the README. 125 tests pass in GitHub Actions.
+
+**Problems and how we solved them**
+- Several features changed the admin dashboard at the same time, which caused
+  merge conflicts (search vs. priority, analytics vs. search). We resolved
+  them by keeping both sides and re-running all the tests before merging.
+- One branch replaced the search tests by mistake. It was caught in review,
+  and the tests were split into their own files.
+- Nobody could log in as admin on the live site without server access. Fixed
+  by setting up the admin from a password-hash file in the repo (#31).
+
+**What went well**
+- One branch per feature, PR reviews, and automatic tests on every push.
+- Every merge into `main` goes live automatically.
+
+**What to improve**
+- Pull `main` into feature branches more often to avoid big conflicts.
+- Write tests in a separate file per feature.
+
+**Next:** rehearse the demo for the Phase 2 discussion: each member shows
+their own features, code and commits.
+
+---
+
 ## Daily Stand-up template
 
 Copy this for each stand-up.
