@@ -14,7 +14,8 @@ form.addEventListener("submit", async function (event) {
   const title = document.getElementById("title").value.trim();
   const category = document.getElementById("category").value;
   const description = document.getElementById("description").value.trim();
-
+  const priority = document.getElementById("priority").value;
+  
   if (title === "" || description === "") {
     message.textContent = "Please fill in all the required fields.";
     message.className = "error";
@@ -25,7 +26,8 @@ form.addEventListener("submit", async function (event) {
   const ticket = {
     title: title,
     category: category,
-    description: description
+    description: description,
+    priority: priority
   };
 
   try {
