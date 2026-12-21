@@ -7,6 +7,8 @@ from backend.auth import require_admin
 
 router = APIRouter()
 
+PRIORITY_ORDER = {"High": 0, "Medium": 1, "Low": 2}
+
 
 @router.get("/tickets/search")
 def search_tickets(
@@ -48,6 +50,9 @@ def search_tickets(
         key=lambda t: (t["created_at"], t["id"]),
         reverse=(sort == "newest")
     )
+    # High-priority tickets first. This sort is stable, so inside each
+    # priority the newest/oldest order above is kept.
+    tickets.sort(key=lambda t: PRIORITY_ORDER.get(t.get("priority", "Medium"), 1))
 
     total = len(tickets)
     total_pages = max(1, (total + page_size - 1) // page_size)
