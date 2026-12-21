@@ -88,6 +88,14 @@ except ImportError:
 app.include_router(router)
 app.include_router(auth_router)
 
+
+try:
+    from backend.analytics_routes import router as analytics_router
+except ImportError:
+    from analytics_routes import router as analytics_router
+
+app.include_router(analytics_router)
+
 # Serve the website (frontend/) from the same server, so the live site is
 # one address: / is the student page, /admin.html the admin dashboard.
 # Mounted last, so the API routes above take priority.
