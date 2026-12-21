@@ -67,11 +67,22 @@ Repo **Actions** tab → latest run on `main` → **Re-run all jobs**.
 
 ### 4. The admin account
 
-The deploy creates the admin from the `ADMIN_EMAIL` and `ADMIN_PASSWORD`
-secrets. Log in at `/admin.html` with them.
+The simplest way, with no server access and no secrets: when the site starts,
+it sets up the admin from `backend/admin_account.json`. That file holds the
+admin's email and a **hash** of the password, never the password itself.
 
-To change the admin password: update the `ADMIN_PASSWORD` secret, then
-**Actions → latest run on `main` → Re-run all jobs**.
+To create it or change the admin password, on your laptop:
+
+```bash
+python -m backend.create_admin --write-file
+```
+
+It asks for the new password (at least 12 characters, because the hash is in
+a public repo). Commit `backend/admin_account.json`, open a PR and merge it.
+After the deploy, log in at `/admin.html` with that email and password.
+
+The `ADMIN_EMAIL` / `ADMIN_PASSWORD` secrets also work, but only if the server
+runs `scripts/deploy.sh`.
 
 Admins still cannot sign up from the website: sign-up always makes a student.
 
