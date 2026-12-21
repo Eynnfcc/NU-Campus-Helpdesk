@@ -210,3 +210,26 @@ button:disabled, select:disabled {
     border: 1px solid #7391ac;
     padding: 8px 14px;
 }
+
+
+/* Priority badges */
+select.badge {
+    border: none;
+    border-radius: 20px;
+    padding: 6px 12px;
+}
+
+select.badge.low {
+    background: #dcf5e6;
+    color: #17603a;
+}
+
+select.badge.medium {
+    background: #fff2db;
+    color: #805000;
+}
+
+select.badge.high {
+    background: #fde2e2;
+    color: #a52727;
+}
