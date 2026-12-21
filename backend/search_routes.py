@@ -17,6 +17,7 @@ def search_tickets(
     category: str = "",
     ticket_date: date | None = Query(None, alias="date"),
     sort: Literal["newest", "oldest"] = "newest",
+    assigned_to_me: bool = False,
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     admin: dict = Depends(require_admin)
@@ -44,6 +45,13 @@ def search_tickets(
         tickets = [
             t for t in tickets
             if t["created_at"][:10] == ticket_date.isoformat()
+        ]
+
+    # Show only tickets assigned to the logged-in admin.
+    if assigned_to_me:
+        tickets = [
+            t for t in tickets
+            if t.get("assigned_to") == admin["id"]
         ]
 
     tickets.sort(

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -102,6 +103,13 @@
                     </select>
                 </label>
 
+                <label>Assignment
+                    <select id="filter-assignment">
+                        <option value="">All tickets</option>
+                        <option value="true">Assigned to Me</option>
+                    </select>
+                </label>
+
                 <button type="submit">Apply filters</button>
 
                 <button type="button" id="clear-filters">
@@ -122,6 +130,7 @@
                             <th>Category</th>
                             <th>Date</th>
                             <th>Priority</th>
+                            <th>Assigned To</th>
                             <th>Status</th>
                             <th>Replies</th>
                         </tr>
@@ -155,3 +164,4 @@
     </dialog>
 </body>
 </html>
+
