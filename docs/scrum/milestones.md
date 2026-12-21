@@ -42,15 +42,15 @@ Request reviewed by a teammate, and tests for the feature.
 | Backlog item | Owner | Branch | PR | Status |
 |---|---|---|---|---|
 | Accounts and login (sign up, log in, student/admin roles) | Eyad | `feature/auth` | #19 | Done |
-| Fix the live site: serve the pages from the API, same-server API address | Eyad | `fix/live-deploy` | | In review |
-| Update the live server to the latest `main` | Aya | (on the server) | | To do |
+| Fix the live site: serve the pages from the API, same-server API address | Eyad | `fix/live-deploy` | #20 | Done |
+| Update the live server to the latest `main` | Aya | (on the server) | | Done |
 
 ### Sprint 3: Phase 2 features
 
 | Backlog item | Owner | Branch | Status |
 |---|---|---|---|
-| "My Tickets" page: a student sees their own tickets and statuses | Eyad | `feature/my-tickets` | To do |
-| Ticket priority (Low / Medium / High / Urgent) | Aya | `feature/ticket-priority` | To do |
+| "My Tickets" page: a student sees their own tickets and statuses | Eyad | `feature/my-tickets` | In review |
+| Ticket priority (Low / Medium / High) | Aya | `feature/ticket-priority` | Done (#24) |
 | Analytics dashboard for admins (counts by status, category, priority) | Aya | `feature/analytics` | To do |
 | Search, filter and sort tickets, with pagination | Yassin | `feature/search-filter` | To do |
 | Ticket assignment to an admin, and "Assigned to me" view | Yassin | `feature/assignment` | To do |
@@ -64,7 +64,7 @@ adds the student side after "My Tickets" is merged.
 
 | Backlog item | Owner | Status |
 |---|---|---|
-| Automatic deployment with GitHub Actions (deploy after every merge to `main`) | Eyad (with Aya for server access) | To do |
+| Automatic deployment with GitHub Actions (deploy after every merge to `main`) | Eyad (with Aya for server access) | Done (#22) |
 | Live link in README | Eyad | Done (in `fix/live-deploy`) |
 | Milestones and Scrum notes in `docs/scrum/` | Eyad | In progress |
 | Backlog on GitHub Projects | Eyad | To do |
