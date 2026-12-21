@@ -133,6 +133,11 @@ Each test uses its own temporary `tickets.json` and `users.json`, so the real
 data is never touched. GitHub Actions runs the same tests automatically on every push and
 pull request ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
+## Project management
+
+- [Milestones and sprints](docs/scrum/milestones.md): goals, backlog items per sprint, owners and status
+- [Scrum meeting notes](docs/scrum/meetings.md): planning, reviews and stand-ups
+
 ## Team
 
 - **Eyad** – Team Leader, Backend: API, JSON storage, tests and CI, integration
