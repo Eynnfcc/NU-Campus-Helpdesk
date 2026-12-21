@@ -1,3 +1,4 @@
+
 const currentUser = requireRole("admin");
 
 if (currentUser) {
@@ -10,6 +11,17 @@ document.getElementById("logout").onclick = logout;
 let page = 1;
 let totalPages = 1;
 let filters = new URLSearchParams();
+let admins = [];
+
+async function loadAdmins() {
+    const response = await authFetch("/admins");
+
+    if (!response.ok) {
+        throw new Error("Could not load admins");
+    }
+
+    admins = await response.json();
+}
 
 function readFilters() {
     filters = new URLSearchParams({
@@ -22,6 +34,13 @@ function readFilters() {
     const date = document.getElementById("filter-date").value;
 
     if (date) filters.set("date", date);
+
+    const assignment =
+        document.getElementById("filter-assignment").value;
+
+    if (assignment) {
+        filters.set("assigned_to_me", assignment);
+    }
 }
 
 async function loadTickets() {
@@ -66,20 +85,54 @@ async function loadTickets() {
             row.insertCell().textContent = ticket.category;
             row.insertCell().textContent = ticket.created_at.slice(0, 10);
 
-            
-            // A dropdown styled as a colored badge, so the admin can change it.
+            // Priority dropdown
             const priority = document.createElement("select");
+
             for (const level of ["Low", "Medium", "High"]) {
                 priority.add(new Option(level, level));
             }
+
             priority.value = ticket.priority || "Medium";
             priority.className = "badge " + priority.value.toLowerCase();
             priority.setAttribute("aria-label", "Priority of ticket " + ticket.id);
+
             priority.onchange = function () {
                 updatePriority(ticket.id, priority.value);
             };
+
             row.insertCell().appendChild(priority);
 
+            // Assignment dropdown
+            const assignment = document.createElement("select");
+
+            assignment.add(new Option("Unassigned", ""));
+
+            for (const admin of admins) {
+                assignment.add(
+                    new Option(admin.full_name, String(admin.id))
+                );
+            }
+
+            assignment.value = ticket.assigned_to == null
+                ? ""
+                : String(ticket.assigned_to);
+
+            assignment.setAttribute(
+                "aria-label",
+                "Assigned admin of ticket " + ticket.id
+            );
+
+            assignment.onchange = function () {
+                const adminId = assignment.value
+                    ? Number(assignment.value)
+                    : null;
+
+                updateAssignment(ticket.id, adminId);
+            };
+
+            row.insertCell().appendChild(assignment);
+
+            // Status dropdown
             const dropdown = document.createElement("select");
 
             for (const status of ["Open", "In Progress", "Resolved"]) {
@@ -127,7 +180,54 @@ async function updateStatus(id, status) {
         });
 
         if (!response.ok) {
-            throw new Error("Update failed");
+            throw new Error("Status update failed");
+        }
+
+    } catch (error) {
+        alert(error.message);
+    }
+
+    loadTickets();
+}
+
+async function updatePriority(id, priority) {
+    try {
+        const response = await authFetch("/tickets/" + id + "/priority", {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ priority: priority })
+        });
+
+        if (!response.ok) {
+            throw new Error("Priority update failed");
+        }
+
+    } catch (error) {
+        alert(error.message);
+    }
+
+    loadTickets();
+}
+
+async function updateAssignment(id, adminId) {
+    try {
+        const response = await authFetch(
+            "/tickets/" + id + "/assignment",
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    assigned_to: adminId
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Assignment update failed");
         }
 
     } catch (error) {
@@ -165,32 +265,19 @@ document.getElementById("next").onclick = function () {
     }
 };
 
-async function updatePriority(id, priority) {
+async function initializeDashboard() {
     try {
-        const response = await authFetch("/tickets/" + id + "/priority", {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ priority: priority })
-        });
-
-        if (!response.ok) {
-            throw new Error("Update failed");
-        }
-
+        await loadAdmins();
+        readFilters();
+        await loadTickets();
     } catch (error) {
-        alert(error.message);
+        document.getElementById("message").textContent = error.message;
     }
-
-    // Reload so High tickets move to the top.
-    loadTickets();
 }
 
-document.getElementById("refresh").onclick = loadTickets;
-
+document.getElementById("refresh").onclick = initializeDashboard;
 
 if (currentUser) {
-    readFilters();
-    loadTickets();
+    initializeDashboard();
 }
+
