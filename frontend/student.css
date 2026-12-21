@@ -171,3 +171,23 @@ button {
 .empty {
   text-align: center;
 }
+
+.badge-count {
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #b91c1c;
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.badge-count[hidden] {
+  display: none;
+}
+
+.open-ticket {
+  width: auto;
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 14px;
+}
