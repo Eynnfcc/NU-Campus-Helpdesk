@@ -95,6 +95,13 @@ except ImportError:
 app.include_router(router)
 app.include_router(auth_router)
 
+
+try:
+    from backend.analytics_routes import router as analytics_router
+except ImportError:
+    from analytics_routes import router as analytics_router
+
+app.include_router(analytics_router)
 from backend.search_routes import router as search_router
 
 app.include_router(search_router)
