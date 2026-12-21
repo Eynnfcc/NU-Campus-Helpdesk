@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NU Campus Helpdesk - Analytics</title>
+    <link rel="stylesheet" href="admin.css">
+    <style>
+        .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+        .charts .panel { padding: 20px; }
+        .row { display: grid; grid-template-columns: 90px 1fr 30px; align-items: center; gap: 10px; margin-top: 14px; }
+        .track { background: #edf2f7; border-radius: 6px; }
+        .bar { background: #245477; height: 16px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="heading">
+            <div>
+                <h1>Analytics</h1>
+                <p><a href="admin.html">Back to dashboard</a></p>
+            </div>
+        </div>
+
+        <p id="message" role="status">Loading...</p>
+
+        <section class="stats">
+            <article><span>Total Tickets</span><strong id="total">0</strong></article>
+            <article><span>Open (not resolved)</span><strong id="open">0</strong></article>
+            <article><span>Resolved</span><strong id="resolved">0</strong></article>
+            <article><span>Average Resolve Time</span><strong id="average">N/A</strong></article>
+        </section>
+
+        <div class="charts">
+            <section class="panel"><h2>By category</h2><div id="by_category"></div></section>
+            <section class="panel"><h2>By status</h2><div id="by_status"></div></section>
+            <section class="panel"><h2>By priority</h2><div id="by_priority"></div></section>
+        </div>
+    </main>
+
+    <script src="auth.js"></script>
+    <script>
+        // Draw one bar per item; the longest bar is the biggest number.
+        function drawChart(id, counts) {
+            const box = document.getElementById(id);
+            const biggest = Math.max(1, ...Object.values(counts));
+
+            for (const [name, count] of Object.entries(counts)) {
+                const row = document.createElement("div");
+                row.className = "row";
+
+                const label = document.createElement("span");
+                label.textContent = name;
+
+                const track = document.createElement("div");
+                track.className = "track";
+                const bar = document.createElement("div");
+                bar.className = "bar";
+                bar.style.width = (count / biggest) * 100 + "%";
+                track.appendChild(bar);
+
+                const number = document.createElement("strong");
+                number.textContent = count;
+
+                row.append(label, track, number);
+                box.appendChild(row);
+            }
+        }
+
+        async function loadAnalytics() {
+            const message = document.getElementById("message");
+            try {
+                const response = await authFetch("/analytics");
+                if (!response.ok) {
+                    throw new Error("Could not load analytics");
+                }
+                const data = await response.json();
+
+                document.getElementById("total").textContent = data.total;
+                document.getElementById("open").textContent = data.open;
+                document.getElementById("resolved").textContent = data.resolved;
+                if (data.average_resolve_hours !== null) {
+                    document.getElementById("average").textContent = data.average_resolve_hours + " h";
+                }
+
+                drawChart("by_category", data.by_category);
+                drawChart("by_status", data.by_status);
+                drawChart("by_priority", data.by_priority);
+                message.textContent = data.total ? "" : "No tickets yet.";
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        }
+
+        // Only logged-in admins can use this page.
+        if (requireRole("admin")) {
+            loadAnalytics();
+        }
+    </script>
+</body>
+</html>
