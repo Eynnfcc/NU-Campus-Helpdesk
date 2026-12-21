@@ -7,15 +7,18 @@ Live site: http://38.242.151.173:8095/ (admin dashboard: `/admin.html`)
 Every merge into `main` updates the live site automatically:
 
 1. GitHub Actions runs the tests (`.github/workflows/tests.yml`, job `test`).
-2. If they pass, the `deploy` job logs into the server over SSH and runs
-   [`scripts/deploy.sh`](../scripts/deploy.sh), which:
-   - backs up `data/tickets.json` and `data/users.json` to `~/helpdesk-backups/`
-   - replaces the code with the latest `main` (edits made by hand on the server are dropped)
-   - puts the data back
-   - installs the requirements in `.venv`
-   - creates the admin account from the `ADMIN_EMAIL` / `ADMIN_PASSWORD` secrets,
-     or updates its password if it already exists
-   - restarts the site on port 8095 and checks that `/health` answers
+2. If they pass, the `deploy` job logs into the server over SSH. Our
+   server then runs its own deploy script: it pulls the
+   latest `main`, rebuilds the Docker image `nu-helpdesk-web` and restarts
+   the site (the log ends with `Deploy finished: the site is up`).
+3. When the site starts, it sets up the admin account from
+   `backend/admin_account.json` (see step 4 below).
+
+[`scripts/deploy.sh`](../scripts/deploy.sh) is the same update done without
+Docker, for a server that runs the app directly with uvicorn: it backs up
+`data/`, gets the latest `main`, puts the data back, installs the
+requirements, sets up the admin from the `ADMIN_EMAIL` / `ADMIN_PASSWORD`
+secrets and restarts the site on port 8095.
 
 You can see each run in the repo's **Actions** tab: `test` ✅ then `deploy` ✅.
 A pull request only runs the tests. Deploys happen only from `main`.

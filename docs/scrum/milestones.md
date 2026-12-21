@@ -26,7 +26,7 @@ Meeting notes are in [meetings.md](meetings.md).
 
 ---
 
-## Milestone 2: Phase 2, accounts and stronger features (in progress)
+## Milestone 2: Phase 2, accounts and stronger features (features done)
 
 **Goal:** every user has an account, students follow their own tickets and
 talk with the admin, admins have tools to manage many tickets, and the site
@@ -44,18 +44,20 @@ Request reviewed by a teammate, and tests for the feature.
 | Accounts and login (sign up, log in, student/admin roles) | Eyad | `feature/auth` | #19 | Done |
 | Fix the live site: serve the pages from the API, same-server API address | Eyad | `fix/live-deploy` | #20 | Done |
 | Update the live server to the latest `main` | Aya | (on the server) | | Done |
+| Admin account set up from GitHub secrets | Eyad | `feature/admin-from-secret` | #26 | Done |
+| Admin account set up from `admin_account.json` when the site starts (no server access needed) | Eyad | `fix/admin-from-file` | #31 | Done |
 
-### Sprint 3: Phase 2 features
+### Sprint 3: Phase 2 features (2 per member)
 
-| Backlog item | Owner | Branch | Status |
-|---|---|---|---|
-| "My Tickets" page: a student sees their own tickets and statuses | Eyad | `feature/my-tickets` | In review |
-| Ticket priority (Low / Medium / High) | Aya | `feature/ticket-priority` | Done (#24) |
-| Analytics dashboard for admins (counts by status, category, priority) | Aya | `feature/analytics` | To do |
-| Search, filter and sort tickets, with pagination | Yassin | `feature/search-filter` | To do |
-| Ticket assignment to an admin, and "Assigned to me" view | Yassin | `feature/assignment` | To do |
-| Reply thread between admin and student on each ticket | Mohamed | `feature/replies` | To do |
-| Notifications badge for new replies and status changes | Mohamed | `feature/notifications` | To do |
+| Backlog item | Owner | Branch | PR | Status |
+|---|---|---|---|---|
+| "My Tickets" page: a student sees their own tickets and statuses | Eyad | `feature/my-tickets` | #25 | Done |
+| Ticket priority (Low / Medium / High) | Aya | `feature/ticket-priority` | #24, #37 | Done |
+| Analytics dashboard for admins (counts by status, category, priority) | Aya | `feature/analytics` | #28 | Done |
+| Search, filter and sort tickets, with pagination | Yassin | `feature/search-filter` | #29 | Done |
+| Ticket assignment to an admin, and "Assigned to me" view | Yassin | `feature/assignment` | #35 | Done |
+| Reply thread between admin and student on each ticket | Mohamed | `feature/replies` | #30 | Done |
+| Notifications badge for new replies and status changes | Mohamed | `feature/notifications` | #34 | Done |
 
 Order: Mohamed starts the reply thread on the backend and admin side, then
 adds the student side after "My Tickets" is merged.
@@ -65,12 +67,12 @@ adds the student side after "My Tickets" is merged.
 | Backlog item | Owner | Status |
 |---|---|---|
 | Automatic deployment with GitHub Actions (deploy after every merge to `main`) | Eyad (with Aya for server access) | Done (#22) |
-| Live link in README | Eyad | Done (in `fix/live-deploy`) |
-| Milestones and Scrum notes in `docs/scrum/` | Eyad | In progress |
-| Backlog on GitHub Projects | Eyad | To do |
-| Software Requirements Specification: `docs/SRS.md` | Aya | To do |
-| Test plan: `docs/TEST_PLAN.md` | Mohamed | To do |
-| Diagrams: Use Case, Class, Sequence, architecture | Whole team | To do |
+| README: live link, features, endpoints, docs | Eyad | Done |
+| Milestones and Scrum notes in `docs/scrum/` | Eyad | Done |
+| Backlog on GitHub Projects | Eyad | Done |
+| Software Requirements Specification: `docs/SRS.md` | Aya | Done (#33, #38) |
+| Test plan: `docs/TEST_PLAN.md` | Mohamed | Done (#36) |
+| Diagrams: Use Case, Class, Sequence (`docs/diagrams/`) | Whole team | Done |
 | Demo rehearsal: each member explains their own features and commits | Whole team | To do |
 
 ---

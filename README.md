@@ -1,49 +1,75 @@
 # NU Campus Helpdesk
 
-A web app where students report campus problems as support tickets, and
-administrators view them and update their status. The backend is a FastAPI
-app that stores tickets in a JSON file; the frontend is plain HTML, CSS and
-JavaScript.
+A web app for Nile University where students report campus problems as
+support tickets and follow them until they are solved, and administrators
+manage, assign and answer them. The backend is a FastAPI app that stores data
+in JSON files; the frontend is plain HTML, CSS and JavaScript.
+
+**Live site:** http://38.242.151.173:8095/ (admin dashboard: `/admin.html`)
+
+## Features
+
+**Students**
+- Sign up and log in with a university email (`@nu.edu.eg`)
+- Report a problem with a title, category, priority and description
+- **My Tickets**: follow their own tickets and their status
+- **Reply thread**: talk with the admin on each ticket
+- **Notifications 🔔**: a badge for new admin replies and status changes
+
+**Admins**
+- See all tickets on the dashboard
+- **Search, filter and sort** by keyword, status, category and date, with pagination; High priority first
+- Change a ticket's **status** and **priority**
+- **Assign** tickets to an admin, and an "Assigned to me" filter
+- Reply to any ticket
+- **Analytics**: totals, average time to resolve, and counts by category, status and priority
 
 ```
-Student page (index.html) ──POST /tickets──►            ◄──GET /tickets── Admin dashboard (admin.html)
-                                            FastAPI API ◄──PATCH /tickets/{id}/status──
-                                                 │
-                                         data/tickets.json
+ Browser pages (frontend/)                FastAPI backend (backend/)               JSON files (data/)
+ login / register / index /   ── HTTP ──►  auth (JWT, roles) + feature routers ──►  users.json
+ my-tickets / admin / analytics  + token   (tickets, search, status, replies,       tickets.json
+                                            assignment, notifications, analytics)
 ```
+
+Diagrams: [Use Case](docs/diagrams/use-case.md) · [Class](docs/diagrams/class.md) · [Sequence](docs/diagrams/sequence.md)
 
 ## Project structure
 
 ```
 backend/
-  main.py            # FastAPI app: POST /tickets, GET /tickets, CORS
-  auth.py            # accounts and login: /auth/register, /auth/login, /auth/me
-  create_admin.py    # script that creates an admin account
-  status_routes.py   # router: PATCH /tickets/{id}/status
-  storage.py         # reads/writes data/tickets.json and data/users.json
-  requirements.txt   # Python dependencies
+  main.py                 # FastAPI app: POST /tickets, GET /tickets, GET /tickets/mine; serves the pages
+  auth.py                 # accounts and login: /auth/register, /auth/login, /auth/me; roles
+  storage.py              # the only code that reads/writes data/tickets.json and data/users.json
+  status_routes.py        # PATCH /tickets/{id}/status and /tickets/{id}/priority
+  search_routes.py        # GET /tickets/search: search, filters, sort, pagination
+  assignment_routes.py    # GET /admins, PATCH /tickets/{id}/assignment
+  reply_routes.py         # GET/POST /tickets/{id}/replies
+  notification_routes.py  # GET /notifications, POST /tickets/{id}/read
+  analytics_routes.py     # GET /analytics
+  create_admin.py         # creates the admin account (by hand, from secrets, or from admin_account.json)
+  admin_account.json      # live admin: email + password HASH (never the password)
+  requirements.txt        # Python dependencies
 data/
-  tickets.json       # the "database" (starts as [])
-  users.json         # user accounts (created automatically, not in git)
+  tickets.json            # tickets and their replies
+  users.json              # user accounts (created automatically, not in git)
 frontend/
-  login.html         # log in (students and admins)
-  register.html      # student sign up
-  auth.js            # shared login helpers (token, logout, authFetch)
-  index.html         # student page: submit a support ticket
-  student.css
-  student.js
-  my-tickets.html    # student's own tickets and their status
-  my-tickets.js
-  admin.html         # administrator dashboard: view tickets, change status
-  admin.css
-  admin.js
-tests/
-  test_auth.py       # tests for sign up, login, tokens and permissions
-  test_tickets.py    # tests for POST/GET /tickets and storage
-  test_status.py     # tests for PATCH /tickets/{id}/status
-  test_my_tickets.py # tests for GET /tickets/mine
-.github/workflows/
-  tests.yml          # GitHub Actions: runs the tests on every push and PR
+  login.html, register.html     # log in / student sign up
+  auth.js                       # shared login helpers (token, logout, authFetch)
+  index.html, student.js/.css   # student page: report a problem
+  my-tickets.html, my-tickets.js  # student's own tickets
+  replies.js, replies.css       # reply thread (student and admin)
+  notifications.js              # 🔔 badge
+  admin.html, admin.js/.css     # admin dashboard
+  analytics.html                # admin analytics
+tests/                          # one test file per feature (pytest)
+docs/
+  SRS.md                        # Software Requirements Specification
+  TEST_PLAN.md                  # test plan
+  DEPLOYMENT.md                 # how the live site is deployed
+  diagrams/                     # Use Case, Class and Sequence diagrams
+  scrum/                        # milestones, sprints and Scrum notes
+scripts/deploy.sh               # server update script
+.github/workflows/tests.yml     # CI/CD: tests on every push and PR, deploy after merge to main
 ```
 
 ## How to run
@@ -73,14 +99,15 @@ files in `frontend/`):
 |------|------|-------------|
 | Log in | [`frontend/login.html`](frontend/login.html) | Students and admins log in |
 | Sign up | [`frontend/register.html`](frontend/register.html) | New students create an account |
-| Student page | [`frontend/index.html`](frontend/index.html) | Logged-in students submit a ticket |
-| My Tickets | [`frontend/my-tickets.html`](frontend/my-tickets.html) | Logged-in students follow their own tickets and status |
-| Admin dashboard | [`frontend/admin.html`](frontend/admin.html) | Logged-in admins view tickets and change their status |
+| Student page | [`frontend/index.html`](frontend/index.html) | Logged-in students report a problem |
+| My Tickets | [`frontend/my-tickets.html`](frontend/my-tickets.html) | Students follow their own tickets, read and send replies, see the 🔔 badge |
+| Admin dashboard | [`frontend/admin.html`](frontend/admin.html) | Admins search and filter tickets, change status and priority, assign, reply |
+| Analytics | [`frontend/analytics.html`](frontend/analytics.html) | Admins see ticket statistics |
 
-**3. Try the full flow:** sign up as a student → log in → submit a ticket →
-log out and log in as the admin → the ticket appears on
-the admin dashboard → change its status (Open → In Progress → Resolved) →
-the change is saved in `data/tickets.json`.
+**3. Try the full flow:** sign up as a student → report a problem → log in
+as the admin (in another browser or an Incognito window) → find the ticket
+with search → reply and set it to Resolved → back as the student, the 🔔 badge
+shows the update and My Tickets shows the reply and the new status.
 
 ## Endpoints
 
@@ -90,10 +117,19 @@ the change is saved in `data/tickets.json`.
 | POST | `/auth/register` | Anyone | Create a student account | 201, 409 email or student ID taken, 422 invalid input |
 | POST | `/auth/login` | Anyone | Log in, returns a token | 200, 401 wrong email or password |
 | GET | `/auth/me` | Logged in | The logged-in user's details | 200, 401 |
-| POST | `/tickets` | Student | Create a ticket | 201 created, 401, 403, 422 invalid input |
-| GET | `/tickets` | Admin | List all tickets | 200, 401, 403 |
-| GET | `/tickets/mine` | Student | List the logged-in student's own tickets, newest first | 200, 401, 403 |
-| PATCH | `/tickets/{id}/status` | Admin | Change a ticket's status | 200, 400 invalid status, 401, 403, 404 not found |
+| POST | `/tickets` | Student | Create a ticket | 201, 401, 403, 422 invalid input |
+| GET | `/tickets` | Admin | List all tickets, High priority first | 200, 401, 403 |
+| GET | `/tickets/mine` | Student | The student's own tickets, newest first | 200, 401, 403 |
+| GET | `/tickets/search` | Admin | Search and filter: `q`, `status`, `category`, `date`, `sort` (`newest`/`oldest`), `assigned_to_me`, `page`, `page_size` | 200, 401, 403, 422 |
+| PATCH | `/tickets/{id}/status` | Admin | Change status (`Open`, `In Progress`, `Resolved`) | 200, 400, 401, 403, 404 |
+| PATCH | `/tickets/{id}/priority` | Admin | Change priority (`Low`, `Medium`, `High`) | 200, 401, 403, 404, 422 |
+| GET | `/admins` | Admin | List admins (for assignment) | 200, 401, 403 |
+| PATCH | `/tickets/{id}/assignment` | Admin | Assign to an admin, or unassign with `null` | 200, 400 not an admin, 401, 403, 404 |
+| GET | `/tickets/{id}/replies` | Admin, or the ticket's student | The ticket's reply thread | 200, 401, 404 |
+| POST | `/tickets/{id}/replies` | Admin, or the ticket's student | Add a reply | 201, 401, 404, 422 |
+| GET | `/notifications` | Student | Number of unread updates | 200, 401, 403 |
+| POST | `/tickets/{id}/read` | Student | Mark a ticket's updates as read | 200, 401, 403, 404 |
+| GET | `/analytics` | Admin | Totals, average resolve time, counts by category/status/priority | 200, 401, 403 |
 
 ### Accounts and login
 
@@ -117,11 +153,12 @@ the change is saved in `data/tickets.json`.
 {
   "title": "WiFi not working",
   "category": "IT",
+  "priority": "High",
   "description": "No WiFi in Building B since morning"
 }
 ```
 
-`category` is optional (default `"General"`). `title` is limited to 100
+`category` is optional (default `"General"`), and `priority` too (default `"Medium"`). `title` is limited to 100
 characters, `description` to 1000. The server adds `id`, `status` (`"Open"`),
 `created_at`, and the logged-in student's `student_id` and `student_name`.
 
@@ -137,11 +174,11 @@ Allowed values: `Open`, `In Progress`, `Resolved`.
 
 Live site: http://38.242.151.173:8095/ (admin dashboard: `/admin.html`).
 
-Every merge into `main` deploys automatically: GitHub Actions runs the tests,
-and if they pass it logs into the server over SSH and runs
-[`scripts/deploy.sh`](scripts/deploy.sh) (backs up the data, gets the latest
-code, installs the requirements, sets up the admin account and restarts the
-site). Setup and secrets are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+CI/CD runs in GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)):
+every push and pull request runs the tests (`test` job); after a merge into
+`main`, if the tests pass, the `deploy` job logs into the server over SSH and
+the server rebuilds and restarts the site with the latest code. Nobody has to
+update the server by hand. Details in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Tests
 
@@ -149,14 +186,23 @@ site). Setup and secrets are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 pytest -v
 ```
 
-Each test uses its own temporary `tickets.json` and `users.json`, so the real
-data is never touched. GitHub Actions runs the same tests automatically on every push and
+There is one test file per feature (125 tests). Each test uses its own
+temporary `tickets.json` and `users.json`, so the real data is never touched.
+The [test plan](docs/TEST_PLAN.md) describes what is tested and how. GitHub Actions runs the same tests automatically on every push and
 pull request ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
+
+## Documentation
+
+- [Software Requirements Specification](docs/SRS.md)
+- [Test plan](docs/TEST_PLAN.md)
+- [Diagrams](docs/diagrams/README.md): Use Case, Class, Sequence
+- [Deployment](docs/DEPLOYMENT.md)
 
 ## Project management
 
-- [Milestones and sprints](docs/scrum/milestones.md): goals, backlog items per sprint, owners and status
+- [Milestones and sprints](docs/scrum/milestones.md): goals, backlog items per sprint, owners, PRs and status
 - [Scrum meeting notes](docs/scrum/meetings.md): planning, reviews and stand-ups
+- Backlog board: GitHub Projects, "NU Campus Helpdesk – Phase 2"
 
 ## Team
 
