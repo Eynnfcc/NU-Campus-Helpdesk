@@ -32,6 +32,8 @@ frontend/
   index.html         # student page: submit a support ticket
   student.css
   student.js
+  my-tickets.html    # student's own tickets and their status
+  my-tickets.js
   admin.html         # administrator dashboard: view tickets, change status
   admin.css
   admin.js
@@ -39,6 +41,7 @@ tests/
   test_auth.py       # tests for sign up, login, tokens and permissions
   test_tickets.py    # tests for POST/GET /tickets and storage
   test_status.py     # tests for PATCH /tickets/{id}/status
+  test_my_tickets.py # tests for GET /tickets/mine
 .github/workflows/
   tests.yml          # GitHub Actions: runs the tests on every push and PR
 ```
@@ -71,6 +74,7 @@ files in `frontend/`):
 | Log in | [`frontend/login.html`](frontend/login.html) | Students and admins log in |
 | Sign up | [`frontend/register.html`](frontend/register.html) | New students create an account |
 | Student page | [`frontend/index.html`](frontend/index.html) | Logged-in students submit a ticket |
+| My Tickets | [`frontend/my-tickets.html`](frontend/my-tickets.html) | Logged-in students follow their own tickets and status |
 | Admin dashboard | [`frontend/admin.html`](frontend/admin.html) | Logged-in admins view tickets and change their status |
 
 **3. Try the full flow:** sign up as a student → log in → submit a ticket →
@@ -88,6 +92,7 @@ the change is saved in `data/tickets.json`.
 | GET | `/auth/me` | Logged in | The logged-in user's details | 200, 401 |
 | POST | `/tickets` | Student | Create a ticket | 201 created, 401, 403, 422 invalid input |
 | GET | `/tickets` | Admin | List all tickets | 200, 401, 403 |
+| GET | `/tickets/mine` | Student | List the logged-in student's own tickets, newest first | 200, 401, 403 |
 | PATCH | `/tickets/{id}/status` | Admin | Change a ticket's status | 200, 400 invalid status, 401, 403, 404 not found |
 
 ### Accounts and login
