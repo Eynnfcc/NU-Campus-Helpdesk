@@ -76,7 +76,8 @@ def create_ticket(ticket: TicketCreate, student: dict = Depends(require_student)
 
 @app.get("/tickets", response_model=list[Ticket])
 def list_tickets(admin: dict = Depends(require_admin)):
-    return storage.load_tickets()
+        # High first, then Medium, then Low (same priority keeps the saved order).
+    return sorted(storage.load_tickets(), key=lambda t: PRIORITY_ORDER[t.get("priority", "Medium")])
 
 
 try:
