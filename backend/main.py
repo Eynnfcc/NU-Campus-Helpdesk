@@ -6,7 +6,7 @@ Then open http://127.0.0.1:8000/docs
 """
 from datetime import datetime, timezone
 from pathlib import Path
-
+from typing import Literal
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
