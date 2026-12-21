@@ -80,6 +80,13 @@ def list_tickets(admin: dict = Depends(require_admin)):
     return sorted(storage.load_tickets(), key=lambda t: PRIORITY_ORDER[t.get("priority", "Medium")])
 
 
+@app.get("/tickets/mine", response_model=list[Ticket])
+def my_tickets(student: dict = Depends(require_student)):
+    """The logged-in student's own tickets, newest first."""
+    mine = [t for t in storage.load_tickets() if t.get("student_id") == student["id"]]
+    return sorted(mine, key=lambda t: t["id"], reverse=True)
+
+
 try:
     from backend.status_routes import router
 except ImportError:
@@ -95,6 +102,9 @@ except ImportError:
     from analytics_routes import router as analytics_router
 
 app.include_router(analytics_router)
+from backend.search_routes import router as search_router
+
+app.include_router(search_router)
 
 # Serve the website (frontend/) from the same server, so the live site is
 # one address: / is the student page, /admin.html the admin dashboard.
