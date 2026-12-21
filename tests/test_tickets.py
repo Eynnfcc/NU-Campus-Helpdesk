@@ -7,10 +7,24 @@ from backend import storage
 
 # ---------- Health check ----------
 
-def test_root_returns_running_message(client):
-    response = client.get("/")
+def test_health_returns_running_message(client):
+    response = client.get("/health")
     assert response.status_code == 200
     assert "running" in response.json()["message"]
+
+
+# ---------- Website pages served by the API ----------
+
+def test_root_serves_student_page(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "Report a problem" in response.text
+
+
+def test_login_and_admin_pages_are_served(client):
+    for page in ["/login.html", "/register.html", "/admin.html", "/auth.js"]:
+        assert client.get(page).status_code == 200, page
 
 
 # ---------- GET /tickets ----------

@@ -5,9 +5,11 @@ Run from the project root:
 Then open http://127.0.0.1:8000/docs
 """
 from datetime import datetime, timezone
+from pathlib import Path
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 try:  # works with `uvicorn backend.main:app`
@@ -49,8 +51,8 @@ class Ticket(TicketCreate):
     student_id: int | None = None  # None for tickets created before accounts existed
 
 
-@app.get("/")
-def root():
+@app.get("/health")
+def health():
     return {"message": "NU Campus Helpdesk API is running. See /docs"}
 
 
@@ -78,3 +80,9 @@ except ImportError:
 
 app.include_router(router)
 app.include_router(auth_router)
+
+# Serve the website (frontend/) from the same server, so the live site is
+# one address: / is the student page, /admin.html the admin dashboard.
+# Mounted last, so the API routes above take priority.
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
