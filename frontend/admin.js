@@ -93,6 +93,14 @@ async function loadTickets() {
             };
 
             row.insertCell().appendChild(dropdown);
+
+            const replies = document.createElement("button");
+            replies.type = "button";
+            replies.textContent = replyLabel((ticket.replies || []).length);
+            replies.onclick = function () {
+                openReplies(ticket, replies);
+            };
+            row.insertCell().appendChild(replies);
         }
 
         for (const key of ["total", "open", "progress", "resolved"]) {
@@ -115,6 +123,25 @@ async function loadTickets() {
         document.getElementById("message").textContent = error.message;
     }
 }
+
+function replyLabel(count) {
+    return count ? "Replies (" + count + ")" : "Reply";
+}
+
+function openReplies(ticket, button) {
+    document.getElementById("reply-title").textContent =
+        "#" + ticket.id + " " + ticket.title;
+    document.getElementById("reply-body").replaceChildren(
+        replyThread(ticket.id, function (count) {
+            button.textContent = replyLabel(count);
+        })
+    );
+    document.getElementById("reply-dialog").showModal();
+}
+
+document.getElementById("reply-close").onclick = function () {
+    document.getElementById("reply-dialog").close();
+};
 
 async function updateStatus(id, status) {
     try {
