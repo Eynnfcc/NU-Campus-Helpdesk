@@ -105,6 +105,12 @@ app.include_router(analytics_router)
 from backend.search_routes import router as search_router
 
 app.include_router(search_router)
+try:
+    from backend.assignment_routes import router as assignment_router
+except ImportError:
+    from assignment_routes import router as assignment_router
+
+app.include_router(assignment_router)
 
 # Serve the website (frontend/) from the same server, so the live site is
 # one address: / is the student page, /admin.html the admin dashboard.
