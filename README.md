@@ -159,6 +159,17 @@ pull request ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ## Team
 
-- **Eyad** – Team Leader, Backend: API, JSON storage, tests and CI, integration
-- **Aya** – Student page: ticket submission form, validation, connection to `POST /tickets`
-- **Yassin** – Admin dashboard and `PATCH /tickets/{id}/status` endpoint
+- **Eyad** – Team Leader
+  - Phase 1: backend API (`POST /tickets`, `GET /tickets`), JSON storage, tests and GitHub Actions CI, integration
+  - Phase 2: accounts and login (sign up, log in, student/admin roles), "My Tickets" page, live deployment and automatic deploy (CD), README, milestones and Scrum notes, project backlog
+
+- **Aya**
+  - Phase 1: student page (ticket submission form, validation, connection to `POST /tickets`)
+  - Phase 2: ticket priority, analytics dashboard for admins, Software Requirements Specification (SRS), live server setup
+
+- **Yassin**
+  - Phase 1: admin dashboard and `PATCH /tickets/{id}/status` endpoint
+  - Phase 2: search, filter, sort and pagination, ticket assignment ("Assigned to me")
+
+- **Mohamed** (joined in Phase 2)
+  - Phase 2: reply thread between admin and student, notifications badge, test plan
