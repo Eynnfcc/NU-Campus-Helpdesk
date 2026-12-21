@@ -1,35 +1,70 @@
-
-// Only logged-in admins can use this page.
 const currentUser = requireRole("admin");
+
 if (currentUser) {
-    document.getElementById("admin-name").textContent = currentUser.full_name;
+    document.getElementById("admin-name").textContent =
+        currentUser.full_name;
 }
+
 document.getElementById("logout").onclick = logout;
+
+let page = 1;
+let totalPages = 1;
+let filters = new URLSearchParams();
+
+function readFilters() {
+    filters = new URLSearchParams({
+        q: document.getElementById("search").value,
+        status: document.getElementById("filter-status").value,
+        category: document.getElementById("filter-category").value,
+        sort: document.getElementById("sort").value
+    });
+
+    const date = document.getElementById("filter-date").value;
+
+    if (date) filters.set("date", date);
+}
 
 async function loadTickets() {
     try {
-        const response = await authFetch("/tickets");
+        const params = new URLSearchParams(filters);
+        params.set("page", page);
+
+        const response = await authFetch(
+            "/tickets/search?" + params.toString()
+        );
 
         if (!response.ok) {
             throw new Error("Could not load tickets");
         }
 
-        const tickets = await response.json();
+        const data = await response.json();
         const table = document.getElementById("tickets");
 
         table.innerHTML = "";
 
-        let open = 0;
-        let progress = 0;
-        let resolved = 0;
+        const category = document.getElementById("filter-category");
+        const selected = category.value;
 
-        for (const ticket of tickets) {
+        category.replaceChildren(new Option("All categories", ""));
+
+        for (const name of data.categories) {
+            category.add(new Option(name, name));
+        }
+
+        if (selected && !data.categories.includes(selected)) {
+            category.add(new Option(selected, selected));
+        }
+
+        category.value = selected;
+
+        for (const ticket of data.tickets) {
             const row = table.insertRow();
 
             row.insertCell().textContent = ticket.id;
             row.insertCell().textContent = ticket.student_name || ticket.name;
             row.insertCell().textContent = ticket.title;
             row.insertCell().textContent = ticket.category;
+            row.insertCell().textContent = ticket.created_at.slice(0, 10);
 
             
             // A dropdown styled as a colored badge, so the admin can change it.
@@ -58,18 +93,23 @@ async function loadTickets() {
             };
 
             row.insertCell().appendChild(dropdown);
-
-            if (ticket.status === "Open") open++;
-            if (ticket.status === "In Progress") progress++;
-            if (ticket.status === "Resolved") resolved++;
         }
 
-        document.getElementById("total").textContent = tickets.length;
-        document.getElementById("open").textContent = open;
-        document.getElementById("progress").textContent = progress;
-        document.getElementById("resolved").textContent = resolved;
+        for (const key of ["total", "open", "progress", "resolved"]) {
+            document.getElementById(key).textContent = data.stats[key];
+        }
 
-        document.getElementById("message").textContent = "Tickets loaded";
+        page = data.page;
+        totalPages = data.total_pages;
+
+        document.getElementById("page-info").textContent =
+            "Page " + page + " of " + totalPages;
+
+        document.getElementById("previous").disabled = page <= 1;
+        document.getElementById("next").disabled = page >= totalPages;
+
+        document.getElementById("message").textContent =
+            data.total ? data.total + " matching tickets" : "No tickets found";
 
     } catch (error) {
         document.getElementById("message").textContent = error.message;
@@ -97,6 +137,34 @@ async function updateStatus(id, status) {
     loadTickets();
 }
 
+document.getElementById("filters").onsubmit = function (event) {
+    event.preventDefault();
+    readFilters();
+    page = 1;
+    loadTickets();
+};
+
+document.getElementById("clear-filters").onclick = function () {
+    document.getElementById("filters").reset();
+    readFilters();
+    page = 1;
+    loadTickets();
+};
+
+document.getElementById("previous").onclick = function () {
+    if (page > 1) {
+        page--;
+        loadTickets();
+    }
+};
+
+document.getElementById("next").onclick = function () {
+    if (page < totalPages) {
+        page++;
+        loadTickets();
+    }
+};
+
 async function updatePriority(id, priority) {
     try {
         const response = await authFetch("/tickets/" + id + "/priority", {
@@ -123,5 +191,6 @@ document.getElementById("refresh").onclick = loadTickets;
 
 
 if (currentUser) {
+    readFilters();
     loadTickets();
 }
