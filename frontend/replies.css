@@ -1,0 +1,79 @@
+.reply-thread {
+  margin-top: 12px;
+}
+
+.reply-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.reply {
+  max-width: 80%;
+  width: fit-content;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: #eef1f6;
+  color: #18283c;
+}
+
+.reply-admin {
+  background: #e3f0ff;
+}
+
+.reply small {
+  margin-left: 8px;
+  color: #666;
+}
+
+.reply p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reply-note {
+  color: #666;
+  font-size: 14px;
+}
+
+.reply-thread form {
+  display: flex;
+  gap: 8px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reply-thread textarea {
+  flex: 1;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #b5c4d3;
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}
+
+.reply-thread button {
+  width: auto;
+  margin: 0;
+}
+
+.reply-dialog {
+  width: min(520px, 92vw);
+  border: none;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.reply-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.reply-dialog-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}

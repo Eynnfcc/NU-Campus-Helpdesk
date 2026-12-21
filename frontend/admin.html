@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NU Campus Helpdesk - Admin</title>
     <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="replies.css">
     <script src="auth.js" defer></script>
+    <script src="replies.js" defer></script>
     <script src="admin.js" defer></script>
 </head>
 
@@ -121,6 +123,7 @@
                             <th>Date</th>
                             <th>Priority</th>
                             <th>Status</th>
+                            <th>Replies</th>
                         </tr>
                     </thead>
 
@@ -142,5 +145,13 @@
 
         </section>
     </main>
+
+    <dialog id="reply-dialog" class="reply-dialog">
+        <div class="reply-dialog-top">
+            <h2 id="reply-title"></h2>
+            <button type="button" id="reply-close">Close</button>
+        </div>
+        <div id="reply-body"></div>
+    </dialog>
 </body>
 </html>

@@ -51,7 +51,7 @@ function ticketCard(ticket) {
   const description = document.createElement("p");
   description.textContent = ticket.description;
 
-  card.append(top, details, description);
+  card.append(top, details, description, replyThread(ticket.id));
   return card;
 }
 
