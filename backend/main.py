@@ -64,6 +64,7 @@ class Ticket(TicketCreate):
     student_name: str
     student_id: int | None = None  # None for tickets created before accounts existed
     replies: list[Reply] = []
+    unread: int = 0
 
 
 @app.get("/health")
@@ -109,6 +110,13 @@ except ImportError:
     from reply_routes import router as reply_router
 
 app.include_router(reply_router)
+
+try:
+    from backend.notification_routes import router as notification_router
+except ImportError:
+    from notification_routes import router as notification_router
+
+app.include_router(notification_router)
 app.include_router(auth_router)
 
 
