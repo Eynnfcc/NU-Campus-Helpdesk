@@ -23,6 +23,10 @@ except ImportError:  # works with `cd backend && uvicorn main:app`
 
 app = FastAPI(title="NU Campus Helpdesk API", version="1.0.0")
 
+
+Priority = Literal["Low", "Medium", "High"]
+PRIORITY_ORDER = {"High": 0, "Medium": 1, "Low": 2}
+
 # Allow the frontend (opened from any local origin) to call the API.
 app.add_middleware(
     CORSMiddleware,
@@ -40,6 +44,8 @@ class TicketCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=100)
     description: str = Field(..., min_length=1, max_length=1000)
     category: str = Field("General", max_length=50)
+
+    priority: Priority = "Medium"  # old tickets have none, so they count as Medium
 
 
 class Ticket(TicketCreate):
