@@ -99,9 +99,10 @@ the change is saved in `data/tickets.json`.
 
 - Students sign up with full name, university email (`@nu.edu.eg`), student
   ID (digits) and a password (at least 8 characters, letters and numbers).
-- Admins can't sign up. Locally they are created with `backend/create_admin.py`;
-  on the live site the deploy creates the admin from the `ADMIN_EMAIL` and
-  `ADMIN_PASSWORD` GitHub secrets.
+- Admins can't sign up. Locally they are created with `backend/create_admin.py`.
+  On the live site the admin comes from `backend/admin_account.json` (email +
+  password hash), set up every time the site starts; create or change it with
+  `python -m backend.create_admin --write-file`.
 - Passwords are stored hashed (PBKDF2-SHA256 with a random salt), never as
   plain text.
 - `POST /auth/login` returns a JWT token (valid 24 hours) holding the user's

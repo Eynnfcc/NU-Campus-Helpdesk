@@ -4,6 +4,7 @@ Run from the project root:
     uvicorn backend.main:app --reload
 Then open http://127.0.0.1:8000/docs
 """
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -21,7 +22,25 @@ except ImportError:  # works with `cd backend && uvicorn main:app`
     from auth import require_admin, require_student
     from auth import router as auth_router
 
-app = FastAPI(title="NU Campus Helpdesk API", version="1.0.0")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """When the site starts, set up the admin from backend/admin_account.json."""
+    try:
+        try:
+            from backend.create_admin import ensure_admin_from_file
+        except ImportError:
+            from create_admin import ensure_admin_from_file
+        result = ensure_admin_from_file()
+        if result:
+            print(f"Admin account from admin_account.json: {result}")
+    except Exception as error:  # never stop the site from starting
+        print(f"Could not set up the admin account: {error}")
+    yield
+
+
+app = FastAPI(title="NU Campus Helpdesk API", version="1.0.0", lifespan=lifespan)
 
 
 Priority = Literal["Low", "Medium", "High"]
