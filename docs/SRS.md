@@ -6,11 +6,11 @@
 This document specifies the requirements of NU Campus Helpdesk, a web application where Nile University students report campus problems as support tickets and administrators manage them.
 
 ### 1.2 Scope
-- Students create an account, log in and submit tickets.
-- Administrators view all tickets, search and filter them, change their status and priority, and view analytics.
+- Students create an account, log in, submit tickets, follow their own tickets on a My Tickets page, reply to them and see a notification when an admin replies.
+- Administrators view all tickets, search and filter them, change their status and priority, assign them to an admin, reply to them and view analytics.
 - The system is a FastAPI backend that stores data in JSON files, and a plain HTML, CSS and JavaScript frontend served by the same server.
 
-Out of scope: email or SMS notifications, mobile apps, file attachments.
+Out of scope: email or SMS notifications (notifications are shown only inside the site), mobile apps, file attachments.
 
 ### 1.3 Definitions
 | Term | Meaning |
@@ -20,14 +20,16 @@ Out of scope: email or SMS notifications, mobile apps, file attachments.
 | Priority | Low, Medium or High |
 | Category | General, IT, Facilities, Academic or Finance |
 | Token | A JWT returned at login, valid 24 hours |
+| Reply | A message added to a ticket by the student who owns it or by an admin |
+| Assignee | The admin a ticket is assigned to |
 
 ## 2. Overall Description
 
 ### 2.1 Actors
 | Actor | Description | Main actions |
 |---|---|---|
-| Student | Registers with a university email (@nu.edu.eg) | Sign up, log in, submit a ticket with a priority |
-| Admin | Created by a script, cannot sign up | Log in, view and search tickets, change status and priority, view analytics |
+| Student | Registers with a university email (@nu.edu.eg) | Sign up, log in, submit a ticket with a priority, view own tickets, reply, read notifications |
+| Admin | Set up by the system owner, cannot sign up | Log in, view and search tickets, change status and priority, assign tickets, reply, view analytics |
 | Visitor | Not logged in | Sign up, log in |
 
 ### 2.2 Use cases
@@ -41,6 +43,10 @@ Out of scope: email or SMS notifications, mobile apps, file attachments.
 | UC-6 | Change a ticket's status | Admin |
 | UC-7 | Change a ticket's priority | Admin |
 | UC-8 | View analytics | Admin |
+| UC-9 | View my tickets | Student |
+| UC-10 | Reply to a ticket | Student, Admin |
+| UC-11 | See and clear reply notifications | Student |
+| UC-12 | Assign a ticket to an admin | Admin |
 
 ### 2.3 Assumptions
 - Tickets and users are stored in `data/tickets.json` and `data/users.json`.
@@ -55,7 +61,7 @@ Out of scope: email or SMS notifications, mobile apps, file attachments.
 - **FR-3** Users shall log in with email and password. A wrong email or password shall give the same error message.
 - **FR-4** Passwords shall be stored as salted hashes, never as plain text.
 - **FR-5** The system shall return a token at login and require it on protected requests. A missing or bad token gives 401, and a wrong role gives 403.
-- **FR-6** Administrator accounts shall be created only with `backend/create_admin.py`.
+- **FR-6** Administrator accounts shall not be created through sign-up. They are set up only by `backend/create_admin.py`: run by hand, from the `ADMIN_EMAIL` and `ADMIN_PASSWORD` secrets during each deploy, or from `backend/admin_account.json` (email and password hash) when the site starts.
 
 ### 3.2 Tickets
 - **FR-7** A logged-in student shall submit a ticket with a title (up to 100 characters), a description (up to 1000), a category and a priority.
@@ -84,6 +90,25 @@ Out of scope: email or SMS notifications, mobile apps, file attachments.
 - **FR-24** An admin shall see charts of tickets by category, by status and by priority.
 - **FR-25** Students shall not access analytics (403).
 
+### 3.6 My Tickets
+- **FR-26** A logged-in student shall see a My Tickets page listing only their own tickets (`GET /tickets/mine`), newest first.
+- **FR-27** Each ticket shall show its title, status, category, priority and creation time.
+
+### 3.7 Replies
+- **FR-28** The student who owns a ticket and any admin shall read its replies (`GET /tickets/{id}/replies`) and add a reply (`POST /tickets/{id}/replies`).
+- **FR-29** A reply shall be 1 to 1000 characters and not only spaces. It stores the author's name, role and time.
+- **FR-30** A student shall get 404 for a ticket that is not theirs, so other students' tickets are never shown.
+
+### 3.8 Notifications
+- **FR-31** When an admin replies to a ticket, the ticket's unread count for its student shall go up by one.
+- **FR-32** A student shall see the total unread count as a 🔔 badge (`GET /notifications`). The badge is hidden when the count is 0.
+- **FR-33** When the student opens the ticket, its unread count shall be cleared (`POST /tickets/{id}/read`).
+
+### 3.9 Ticket assignment
+- **FR-34** An admin shall assign a ticket to any admin, reassign it, or unassign it (`PATCH /tickets/{id}/assignment`). The list of admins comes from `GET /admins`.
+- **FR-35** Assigning to a user who is not an admin shall be rejected (400).
+- **FR-36** The admin dashboard shall show an Assigned To column and an "Assigned to Me" filter.
+
 ## 4. Non-Functional Requirements
 | ID | Category | Requirement |
 |---|---|---|
@@ -107,6 +132,9 @@ Out of scope: email or SMS notifications, mobile apps, file attachments.
 ## 6. Acceptance Criteria
 1. A student submits a High ticket, and the admin sees it with a red badge.
 2. The admin changes the priority to Low, and the badge and the saved value change.
-3. A student cannot open the admin dashboard, change a priority or open analytics.
+3. A student cannot open the admin dashboard, change a priority, assign a ticket or open analytics.
 4. The analytics total equals the sum of each chart.
 5. Resolving a ticket adds it to the resolved count and to the average resolve time.
+6. A student sees only their own tickets on My Tickets, and gets 404 when opening another student's ticket.
+7. An admin replies to a ticket, the student sees the 🔔 badge go up, and it clears when they open the ticket.
+8. An admin assigns a ticket to themselves, and it appears under "Assigned to Me".
