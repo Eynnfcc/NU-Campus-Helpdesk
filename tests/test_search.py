@@ -227,4 +227,4 @@ def test_assigned_to_me_filter(
     assert response.status_code == 200
     assert response.json()["total"] == 1
     assert response.json()["tickets"][0]["id"] == 1
-tus_code == 422
+
