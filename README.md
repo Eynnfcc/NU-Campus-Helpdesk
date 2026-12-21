@@ -91,7 +91,7 @@ Keep the API terminal running. The API is at http://127.0.0.1:8000, and
 http://127.0.0.1:8000/docs is an interactive page where you can try every
 endpoint.
 
-**2. Open the website** at http://127.0.0.1:8000/ — the API also serves the
+**2. Open the website** at [http://127.0.0.1:8000/](http://38.242.151.173:8095/) — the API also serves the
 pages, so the whole site runs from one address (you can also double-click the
 files in `frontend/`):
 
