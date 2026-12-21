@@ -1,4 +1,7 @@
-# Runs the test suite automatically on every push and every pull request.
+# CI/CD pipeline.
+# - test:   runs the test suite on every push and every pull request.
+# - deploy: after a push to main (a merged PR) and only if the tests passed,
+#           logs into the live server over SSH and runs scripts/deploy.sh.
 name: Tests
 
 on:
@@ -27,3 +30,36 @@ jobs:
 
       - name: Run tests
         run: pytest -v
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy-live-server
+    env:
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+      SERVER_USER: ${{ secrets.SERVER_USER }}
+      SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+      SERVER_APP_DIR: ${{ secrets.SERVER_APP_DIR }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Check the server secrets are set
+        id: secrets
+        run: |
+          if [ -z "$SERVER_HOST" ] || [ -z "$SERVER_USER" ] || [ -z "$SERVER_SSH_KEY" ] || [ -z "$SERVER_APP_DIR" ]; then
+            echo "Server secrets are not set yet, so the deploy is skipped. See docs/DEPLOYMENT.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to the live server
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new \
+            "$SERVER_USER@$SERVER_HOST" "bash -s -- '$SERVER_APP_DIR'" < scripts/deploy.sh
