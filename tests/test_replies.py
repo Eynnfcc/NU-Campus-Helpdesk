@@ -64,3 +64,10 @@ def test_changing_status_keeps_replies(client, ticket_url, admin_headers):
     client.post(ticket_url, json={"message": "Fixed"}, headers=admin_headers)
     client.patch("/tickets/1/status", json={"status": "Resolved"}, headers=admin_headers)
     assert len(client.get(ticket_url, headers=admin_headers).json()) == 1
+
+
+@pytest.mark.parametrize("page", ["/admin.html", "/my-tickets.html"])
+def test_pages_load_the_reply_thread(client, page):
+    assert "replies.js" in client.get(page).text
+    assert client.get("/replies.js").status_code == 200
+    assert client.get("/replies.css").status_code == 200
