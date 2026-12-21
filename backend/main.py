@@ -48,6 +48,14 @@ class TicketCreate(BaseModel):
     priority: Priority = "Medium"  # old tickets have none, so they count as Medium
 
 
+class Reply(BaseModel):
+    id: int
+    author_role: str
+    author_name: str
+    message: str
+    created_at: str
+
+
 class Ticket(TicketCreate):
     """What the API returns: the input plus server-generated fields."""
     id: int
@@ -55,6 +63,7 @@ class Ticket(TicketCreate):
     created_at: str
     student_name: str
     student_id: int | None = None  # None for tickets created before accounts existed
+    replies: list[Reply] = []
 
 
 @app.get("/health")
@@ -93,6 +102,13 @@ except ImportError:
     from status_routes import router
 
 app.include_router(router)
+
+try:
+    from backend.reply_routes import router as reply_router
+except ImportError:
+    from reply_routes import router as reply_router
+
+app.include_router(reply_router)
 app.include_router(auth_router)
 
 # Serve the website (frontend/) from the same server, so the live site is
