@@ -210,6 +210,36 @@ button:disabled, select:disabled {
     border: 1px solid #7391ac;
     padding: 8px 14px;
 }
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    padding: 0 20px 16px;
+}
+
+.filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.filters input, .filters select {
+    padding: 8px 10px;
+    border: 1px solid #b5c4d3;
+    border-radius: 6px;
+    font: inherit;
+    min-width: 120px;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 20px;
+}
 
 
 /* Priority badges */
