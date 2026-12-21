@@ -99,7 +99,9 @@ the change is saved in `data/tickets.json`.
 
 - Students sign up with full name, university email (`@nu.edu.eg`), student
   ID (digits) and a password (at least 8 characters, letters and numbers).
-- Admins can't sign up; they are created with `backend/create_admin.py`.
+- Admins can't sign up. Locally they are created with `backend/create_admin.py`;
+  on the live site the deploy creates the admin from the `ADMIN_EMAIL` and
+  `ADMIN_PASSWORD` GitHub secrets.
 - Passwords are stored hashed (PBKDF2-SHA256 with a random salt), never as
   plain text.
 - `POST /auth/login` returns a JWT token (valid 24 hours) holding the user's
@@ -134,18 +136,11 @@ Allowed values: `Open`, `In Progress`, `Resolved`.
 
 Live site: http://38.242.151.173:8095/ (admin dashboard: `/admin.html`).
 
-The server runs this repository with uvicorn, which serves both the API and
-the pages. To update it after a merge into `main`, on the server:
-
-```bash
-cd <project folder>
-git pull origin main
-pip install -r backend/requirements.txt
-# restart uvicorn (port 8095)
-```
-
-The server needs a `SECRET_KEY` environment variable (a long random value)
-and at least one admin account (`python -m backend.create_admin ...`).
+Every merge into `main` deploys automatically: GitHub Actions runs the tests,
+and if they pass it logs into the server over SSH and runs
+[`scripts/deploy.sh`](scripts/deploy.sh) (backs up the data, gets the latest
+code, installs the requirements, sets up the admin account and restarts the
+site). Setup and secrets are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Tests
 

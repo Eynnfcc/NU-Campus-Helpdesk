@@ -13,6 +13,8 @@ Every merge into `main` updates the live site automatically:
    - replaces the code with the latest `main` (edits made by hand on the server are dropped)
    - puts the data back
    - installs the requirements in `.venv`
+   - creates the admin account from the `ADMIN_EMAIL` / `ADMIN_PASSWORD` secrets,
+     or updates its password if it already exists
    - restarts the site on port 8095 and checks that `/health` answers
 
 You can see each run in the repo's **Actions** tab: `test` ✅ then `deploy` ✅.
@@ -50,21 +52,28 @@ Repo **Settings → Secrets and variables → Actions → New repository secret*
 
 Until these are set, the `deploy` job skips itself and does nothing.
 
+Also add the admin account's secrets. The repo owner can do this, no server
+access needed:
+
+| Name | Value |
+|---|---|
+| `ADMIN_EMAIL` | the admin's email, for example `admin@nu.edu.eg` |
+| `ADMIN_PASSWORD` | the admin's password (at least 8 characters) |
+
 ### 3. Run the first deploy
 
 Repo **Actions** tab → latest run on `main` → **Re-run all jobs**.
 (Or merge any PR into `main`.)
 
-### 4. Create the admin account (once)
+### 4. The admin account
 
-The first deploy keeps the existing tickets but there is no admin yet.
-On the server, in the project folder:
+The deploy creates the admin from the `ADMIN_EMAIL` and `ADMIN_PASSWORD`
+secrets. Log in at `/admin.html` with them.
 
-```bash
-.venv/bin/python -m backend.create_admin --name "Admin" --email admin@nu.edu.eg
-```
+To change the admin password: update the `ADMIN_PASSWORD` secret, then
+**Actions → latest run on `main` → Re-run all jobs**.
 
-It asks for the admin password.
+Admins still cannot sign up from the website: sign-up always makes a student.
 
 ## Notes
 
