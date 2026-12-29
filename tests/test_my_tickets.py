@@ -64,4 +64,7 @@ def test_admin_cannot_use_my_tickets(client, admin_headers):
 def test_my_tickets_page_is_served(client):
     response = client.get("/my-tickets.html")
     assert response.status_code == 200
-    assert "My Tickets" in response.text
+    # Check the parts the page needs to work, not its title text,
+    # so renaming the page does not break this test.
+    assert 'id="ticket-list"' in response.text
+    assert "my-tickets.js" in response.text
